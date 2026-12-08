@@ -1,4 +1,4 @@
----
+---	
 import Layout from '../layouts/Layout.astro';
 
 // Os 4 pilares: cada um com título, texto e os traços do ícone
@@ -22,6 +22,28 @@ const pilares = [
     titulo: 'KPIs',
     texto: 'OTIF, acuracidade, produtividade: o que medir e como ler cada número.',
     icone: ['M4 20V10', 'M10 20V4', 'M16 20v-7', 'M22 20H2'],
+  },
+];
+
+// Conteúdos em destaque: cada um com suas cores e textos
+const destaques = [
+  {
+    fundo: 'var(--grafite)', corGrande: 'var(--laranja)', grande: '12,6 → 5,4 km',
+    tag: 'LEAN · ARTIGO', titulo: 'Diagrama de Espaguete: desenhe o caminho do seu separador',
+    texto: 'Passo a passo em 8 etapas e um caso real de antes e depois.',
+    link: '/conteudos/diagrama-de-espaguete', acao: 'Ler artigo',
+  },
+  {
+    fundo: 'var(--laranja)', corGrande: 'var(--grafite)', grande: '8 desperdícios',
+    tag: 'LEAN · VÍDEO 2 MIN', titulo: 'Os 8 desperdícios do Lean dentro do CD',
+    texto: 'Espera, estoque parado, retrabalho: como enxergar cada um na sua operação.',
+    link: '/conteudos', acao: 'Assistir',
+  },
+  {
+    fundo: 'var(--areia)', corGrande: 'var(--grafite)', grande: '7 KPIs',
+    tag: 'KPIs · GUIA', titulo: '7 KPIs que mostram a saúde da sua operação',
+    texto: 'Do fornecedor à logística reversa, com fórmula e exemplo de cada um.',
+    link: '/conteudos', acao: 'Ler guia',
   },
 ];
 ---
@@ -73,6 +95,76 @@ const pilares = [
         </div>
       </div>
     </section>
+	    <!-- CONTEÚDOS EM DESTAQUE -->
+    <section class="container secao">
+      <div class="titulo-com-link">
+        <div>
+          <p class="sobretitulo">CONTEÚDOS EM DESTAQUE</p>
+          <h2>Aprenda hoje, aplique amanhã</h2>
+        </div>
+        <a href="/conteudos" class="link-forte">Ver todos os conteúdos →</a>
+      </div>
+      <div class="grade-cartoes">
+        {destaques.map((item) => (
+          <article class="cartao">
+            <div class="cartao-capa" style={`background: ${item.fundo}`}>
+              <p style={`color: ${item.corGrande}`}>{item.grande}</p>
+            </div>
+            <div class="cartao-corpo">
+              <p class="tag">{item.tag}</p>
+              <h3>{item.titulo}</h3>
+              <p class="cartao-texto">{item.texto}</p>
+              <a href={item.link} class="link-forte">{item.acao} →</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- MATERIAL GRÁTIS -->
+    <section class="container">
+      <div class="bloco-escuro">
+        <div class="bloco-texto">
+          <p class="sobretitulo laranja">MATERIAL GRÁTIS</p>
+          <h2>Baixe o guia dos 7 KPIs da operação logística</h2>
+          <p>Fórmulas, exemplos e como interpretar cada indicador. Receba também os próximos materiais da EXLOG no seu e-mail.</p>
+        </div>
+        <form class="formulario">
+          <label for="email">Seu melhor e-mail</label>
+          <input id="email" name="email" type="email" placeholder="nome@empresa.com.br" required />
+          <button type="submit">Quero o guia grátis</button>
+          <p class="nota">Sem spam. Você cancela quando quiser.</p>
+        </form>
+      </div>
+    </section>
+
+    <!-- EBOOK -->
+    <section class="faixa-areia">
+      <div class="container ebook">
+        <div class="ebook-capa">
+          <img src="/img/exlog-logo.png" alt="" width="150" />
+          <p class="ebook-nome">Ebook<br />Logística</p>
+          <div class="ebook-faixa"></div>
+        </div>
+        <div class="ebook-texto">
+          <p class="sobretitulo">EBOOK · EM DESENVOLVIMENTO</p>
+          <h2>Da teoria ao chão do armazém</h2>
+          <p>Os fundamentos de operações e logística, com capítulos práticos para aplicar na sua rotina.</p>
+          <a href="/ebook" class="botao botao-escuro">Ver a página do ebook</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOBRE -->
+    <section class="container sobre">
+      <img src="/img/exlog-selo.png" alt="" width="200" height="200" />
+      <div>
+        <p class="sobretitulo">SOBRE A EXLOG</p>
+        <h2>Feito por quem vive a operação</h2>
+        <p>A EXLOG traduz conceitos de logística, gestão e qualidade para a realidade do armazém, do transporte e da cadeia de suprimentos. Para analistas, líderes, supervisores, coordenadores, gerentes e estudantes que não têm tempo para teoria longa.</p>
+        <a href="/consultoria" class="link-forte">Conheça o Ricardo e a consultoria →</a>
+      </div>
+    </section>
   </main>
 </Layout>
 
@@ -112,4 +204,48 @@ const pilares = [
   .pilar { background: var(--offwhite); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 12px; }
   .pilar h3 { margin: 0; font-size: 22px; }
   .pilar p { margin: 0; color: var(--cinza); font-size: 16px; }
+
+    /* ---------- Destaques ---------- */
+  .titulo-com-link { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+  .titulo-com-link h2 { margin-bottom: 0; }
+  .link-forte { font-weight: 600; }
+  .grade-cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; padding-top: 24px; }
+  .cartao { background: #FFFFFF; border: 1px solid var(--borda); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+  .cartao-capa { height: 170px; padding: 26px; display: flex; align-items: flex-end; }
+  .cartao-capa p { margin: 0; font-family: var(--fonte-titulo); font-weight: 800; font-size: 34px; line-height: 1.05; }
+  .cartao-corpo { padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+  .cartao-corpo h3 { margin: 0; font-size: 21px; line-height: 1.25; }
+  .tag { margin: 0; font-family: var(--fonte-mono); font-size: 12px; letter-spacing: 0.1em; color: var(--laranja-texto); }
+  .cartao-texto { margin: 0; color: var(--cinza); font-size: 16px; }
+
+  /* ---------- Material grátis ---------- */
+  .bloco-escuro { background: var(--grafite); color: #FFFFFF; border-radius: 24px; padding: clamp(28px, 5vw, 56px); display: flex; flex-wrap: wrap; align-items: center; gap: 40px; margin-bottom: 88px; }
+  .bloco-texto { flex: 1 1 400px; display: flex; flex-direction: column; gap: 14px; }
+  .bloco-texto h2 { margin: 0; font-weight: 800; font-size: clamp(26px, 4vw, 36px); }
+  .bloco-texto p { margin: 0; color: #D6D3CC; }
+  .laranja { color: var(--laranja) !important; }
+  .formulario { flex: 1 1 340px; display: flex; flex-direction: column; gap: 12px; }
+  .formulario label { font-weight: 600; font-size: 15px; }
+  .formulario input { font: inherit; padding: 16px; border-radius: 8px; border: 2px solid #5A5A5A; }
+  .formulario button { font: inherit; font-weight: 700; background: var(--laranja); color: var(--grafite); border: 0; padding: 16px; border-radius: 8px; cursor: pointer; }
+  .nota { margin: 0; font-size: 13px; color: #C9C6BF; }
+
+  /* ---------- Ebook ---------- */
+  .faixa-areia { background: var(--areia); }
+  .ebook { display: flex; flex-wrap: wrap; align-items: center; gap: 56px; padding-top: 88px; padding-bottom: 88px; }
+  .ebook-capa { flex: 0 1 320px; aspect-ratio: 3 / 4; background: #FFFFFF; border-radius: 12px; box-shadow: 0 24px 48px rgba(39, 39, 39, 0.18); padding: 36px; display: flex; flex-direction: column; justify-content: space-between; }
+  .ebook-nome { margin: 0; font-family: var(--fonte-titulo); font-weight: 800; font-size: 40px; line-height: 1.05; }
+  .ebook-faixa { height: 10px; background: var(--laranja); border-radius: 4px; }
+  .ebook-texto { flex: 1 1 420px; display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
+  .ebook-texto h2 { margin: 0; font-weight: 800; font-size: clamp(28px, 4vw, 38px); }
+  .ebook-texto p { margin: 0; }
+  .ebook-texto .sobretitulo + h2 { margin-top: -6px; }
+  .ebook-texto p:not(.sobretitulo) { color: var(--cinza); }
+
+  /* ---------- Sobre ---------- */
+  .sobre { display: flex; flex-wrap: wrap; align-items: center; gap: 48px; padding-top: 88px; padding-bottom: 88px; }
+  .sobre > div { flex: 1 1 480px; display: flex; flex-direction: column; gap: 14px; }
+  .sobre h2 { margin: 0; font-weight: 800; font-size: clamp(26px, 4vw, 34px); }
+  .sobre p { margin: 0; }
+  .sobre p:not(.sobretitulo) { color: var(--cinza); }
 </style>

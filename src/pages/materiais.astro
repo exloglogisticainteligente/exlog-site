@@ -1,0 +1,74 @@
+---
+import Layout from '../layouts/Layout.astro';
+import TopoPagina from '../components/TopoPagina.astro';
+
+const materiais = [
+  { formato: 'PDF', titulo: 'Guia dos 7 KPIs da operação',
+    texto: 'OTIF, tempo de ciclo, acuracidade, produtividade de picking e mais, com fórmula, exemplo e interpretação.',
+    fundo: 'var(--laranja)', cor: 'var(--grafite)' },
+  { formato: 'CHECKLIST', titulo: 'Caça aos Desperdícios',
+    texto: 'Roteiro para caminhar pelo CD e anotar os 8 desperdícios do Lean onde eles acontecem.',
+    fundo: 'var(--grafite)', cor: '#FFFFFF' },
+  { formato: 'PLANILHA', titulo: 'Análise pós-pico',
+    texto: 'Modelo para comparar OTIF, backlog, devoluções, avarias e horas extras depois de um pico de vendas.',
+    fundo: 'var(--areia)', cor: 'var(--grafite)' },
+  { formato: 'TABELA', titulo: 'Matriz GUT em branco',
+    texto: 'Tabela pronta para pontuar gravidade, urgência e tendência e ordenar as prioridades da equipe.',
+    fundo: 'var(--areia)', cor: 'var(--grafite)' },
+];
+---
+<Layout title="Materiais grátis" description="Guias, checklists e planilhas-modelo gratuitos de logística da EXLOG.">
+  <main>
+    <TopoPagina
+      sobretitulo="MATERIAIS GRÁTIS"
+      titulo="Ferramentas prontas para usar amanhã"
+      texto="Guias, checklists e planilhas-modelo da EXLOG. Deixe seu e-mail e receba o material na hora."
+    />
+
+    <section class="container grade-materiais">
+      {materiais.map((m) => (
+        <article class="material">
+          <span class="formato" style={`background: ${m.fundo}; color: ${m.cor}`}>{m.formato}</span>
+          <h3>{m.titulo}</h3>
+          <p>{m.texto}</p>
+          <a href="#baixar" class="botao botao-contorno">Baixar grátis</a>
+        </article>
+      ))}
+    </section>
+
+    <section id="baixar" class="container">
+      <div class="bloco-escuro">
+        <div class="bloco-texto">
+          <p class="sobretitulo laranja">COMO FUNCIONA</p>
+          <h2>Três passos e o material está com você</h2>
+          <ol class="passos">
+            <li><span>01</span>Escolha o material e informe seu e-mail</li>
+            <li><span>02</span>Receba o link de download na caixa de entrada</li>
+            <li><span>03</span>Aplique na sua operação e conte o resultado</li>
+          </ol>
+        </div>
+        <form class="formulario">
+          <label for="material">Material</label>
+          <select id="material" name="material">
+            {materiais.map((m) => <option>{m.titulo}</option>)}
+          </select>
+          <label for="email">Seu melhor e-mail</label>
+          <input id="email" name="email" type="email" placeholder="nome@empresa.com.br" required />
+          <button type="submit">Quero o material</button>
+          <p class="nota">Sem spam. Você cancela quando quiser.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+</Layout>
+
+<style>
+  .grade-materiais { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; padding-top: 56px; padding-bottom: 72px; }
+  .material { background: #FFFFFF; border: 1px solid var(--borda); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+  .material h3 { margin: 0; font-size: 22px; line-height: 1.25; }
+  .material p { margin: 0; color: var(--cinza); font-size: 16px; flex-grow: 1; }
+  .formato { font-family: var(--fonte-mono); font-size: 12px; letter-spacing: 0.08em; padding: 4px 10px; border-radius: 6px; }
+  .passos { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; }
+  .passos li { display: flex; gap: 14px; }
+  .passos span { font-family: var(--fonte-mono); color: var(--laranja); }
+</style>
