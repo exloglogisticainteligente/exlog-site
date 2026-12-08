@@ -1,0 +1,33 @@
+---
+const ano = new Date().getFullYear();
+---
+<footer class="rodape">
+  <div class="container rodape-conteudo">
+    <div>
+      <p class="rodape-marca">EXLOG <span>|</span> Logística Inteligente</p>
+      <p>exlog.logisticainteligente@gmail.com</p>
+    </div>
+    <nav aria-label="Rodapé" class="rodape-links">
+      <a href="/">Início</a>
+      <a href="/conteudos">Conteúdos</a>
+      <a href="/materiais">Materiais grátis</a>
+      <a href="/ebook">Ebook</a>
+      <a href="/consultoria">Consultoria</a>
+    </nav>
+    <p class="copyright">© {ano} EXLOG. Todos os direitos reservados.</p>
+  </div>
+</footer>
+
+<style>
+  .rodape { background: var(--grafite); color: #D6D3CC; font-size: 15px; }
+  .rodape-conteudo {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 32px;
+    padding-top: 48px; padding-bottom: 48px;
+  }
+  .rodape p { margin: 0; }
+  .rodape-marca { font-family: var(--fonte-titulo); font-weight: 800; font-size: 22px; color: #FFFFFF; margin-bottom: 8px !important; }
+  .rodape-marca span { color: var(--laranja); }
+  .rodape-links { display: flex; flex-wrap: wrap; gap: 24px; }
+  .rodape-links a { color: #FFFFFF; }
+  .copyright { width: 100%; font-size: 13px; color: #A9A69F; }
+</style>

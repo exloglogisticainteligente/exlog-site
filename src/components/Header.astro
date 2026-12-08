@@ -1,0 +1,48 @@
+---
+// Lista dos itens do menu: endereço + texto
+const links = [
+  { href: '/conteudos', texto: 'Conteúdos' },
+  { href: '/materiais', texto: 'Materiais grátis' },
+  { href: '/ebook', texto: 'Ebook' },
+  { href: '/consultoria', texto: 'Consultoria' },
+];
+
+// Endereço da página que está aberta agora (ex.: "/ebook")
+const atual = Astro.url.pathname;
+---
+<header class="cabecalho">
+  <div class="container cabecalho-conteudo">
+    <a href="/" aria-label="EXLOG, página inicial">
+      <img src="/img/exlog-logo.png" alt="EXLOG Logística Inteligente" width="106" height="52" />
+    </a>
+
+    <nav aria-label="Menu principal" class="menu">
+      {links.map((link) => (
+        <a
+          href={link.href}
+          class:list={['menu-link', { ativo: atual.startsWith(link.href) }]}
+          aria-current={atual.startsWith(link.href) ? 'page' : undefined}
+        >
+          {link.texto}
+        </a>
+      ))}
+      <a href="/materiais" class="botao-laranja">Baixar material grátis</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .cabecalho { background: #FFFFFF; border-bottom: 1px solid var(--borda); }
+  .cabecalho-conteudo {
+    display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 16px;
+    padding-top: 16px; padding-bottom: 16px;
+  }
+  .menu { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; font-weight: 500; font-size: 16px; }
+  .menu-link { text-decoration: none; }
+  .ativo { color: var(--laranja-texto); font-weight: 600; }
+  .botao-laranja {
+    text-decoration: none; background: var(--laranja); color: var(--grafite);
+    font-weight: 600; padding: 12px 20px; border-radius: 8px;
+  }
+</style>
