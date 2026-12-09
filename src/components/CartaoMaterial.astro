@@ -42,7 +42,8 @@ const cor = cores[m.corCapa];
   .corpo { padding: 24px; display: flex; flex-direction: column; gap: 10px; flex-grow: 1; }
   .serie { margin: 0; font-size: 14px; font-weight: 600; color: var(--cinza); }
   .corpo h3 { margin: 0; font-size: 21px; line-height: 1.25; }
-  .texto { margin: 0; color: var(--cinza); font-size: 16px; flex-grow: 1; }
+  /* pre-line: respeita as quebras de linha que você digitar na descrição do painel */
+  .texto { margin: 0; color: var(--cinza); font-size: 16px; flex-grow: 1; white-space: pre-line; }
   .acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
   .acoes .botao { padding: 12px 20px; font-size: 15px; }
   .acoes .botao-contorno { padding: 10px 18px; }
