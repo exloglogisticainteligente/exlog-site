@@ -1,0 +1,11 @@
+// Configuração do Cloudflare Workers (site estático).
+// O Cloudflare roda "npm run build" e publica o conteúdo da pasta ./dist.
+{
+  "name": "exlog",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "./dist",
+    // Endereço inexistente: entrega a página 404.html com status 404
+    "not_found_handling": "404-page"
+  }
+}

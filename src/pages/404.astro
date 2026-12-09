@@ -1,0 +1,43 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const atalhos = [
+  { href: '/conteudos', titulo: 'Conteúdos', texto: 'Artigos sobre Lean, KPIs e gestão da operação.' },
+  { href: '/materiais', titulo: 'Materiais grátis', texto: 'Guias, checklists e planilhas-modelo.' },
+  { href: '/consultoria', titulo: 'Consultoria', texto: 'Mapeamento de processos e indicadores.' },
+];
+---
+<Layout title="Página não encontrada" description="O endereço que você procurou não existe no site da EXLOG.">
+  <main>
+    <section class="container erro">
+      <p class="sobretitulo">ERRO 404 · ENDEREÇO NÃO LOCALIZADO</p>
+      <p class="codigo" aria-hidden="true">404</p>
+      <h1>Essa página saiu para entrega e não voltou</h1>
+      <p class="erro-texto">
+        O endereço pode ter mudado ou foi digitado errado. Confira o link ou siga por um dos caminhos abaixo.
+      </p>
+      <a href="/" class="botao botao-laranja">Voltar para o início</a>
+    </section>
+
+    <section class="container grade-atalhos" aria-label="Atalhos do site">
+      {atalhos.map((a) => (
+        <a href={a.href} class="atalho">
+          <h2>{a.titulo}</h2>
+          <p>{a.texto}</p>
+        </a>
+      ))}
+    </section>
+  </main>
+</Layout>
+
+<style>
+  .erro { padding-top: 72px; padding-bottom: 48px; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+  .codigo { margin: 0; font-family: var(--fonte-titulo); font-weight: 800; font-size: clamp(96px, 18vw, 180px); line-height: 0.9; color: var(--laranja); letter-spacing: -0.04em; }
+  .erro h1 { margin: 0; font-weight: 800; font-size: clamp(30px, 4.5vw, 44px); line-height: 1.1; letter-spacing: -0.02em; max-width: 760px; }
+  .erro-texto { margin: 0; font-size: 20px; color: var(--cinza); max-width: 640px; }
+  .grade-atalhos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; padding-bottom: 80px; }
+  .atalho { background: #FFFFFF; border: 1px solid var(--borda); border-radius: 16px; padding: 24px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 8px; }
+  .atalho:hover { border-color: var(--laranja); }
+  .atalho h2 { margin: 0; font-size: 20px; }
+  .atalho p { margin: 0; color: var(--cinza); font-size: 16px; }
+</style>
