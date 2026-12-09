@@ -10,7 +10,7 @@ media:
 
 content:
   - name: materiais
-    label: Materiais grátis (PDF)
+    label: Materiais em PDF (aparecem em Conteúdos)
     type: collection
     path: src/content/materiais
     exclude: [.gitkeep]
@@ -38,11 +38,15 @@ content:
         required: true
         options: { min: 1 }
       - name: tema
-        label: Tema (filtro da página)
-        type: select
+        label: Tema (filtro da página Conteúdos)
+        description: Digite para buscar. Tema novo? Cadastre antes em "Temas" no menu.
+        type: reference
         required: true
         options:
-          values: [Lean, KPIs, Gestão, Ferramentas da qualidade]
+          collection: temas
+          value: '{fields.nome}'
+          label: '{fields.nome}'
+          search: nome
       - name: tipo
         label: Tipo de material
         type: select
@@ -72,3 +76,18 @@ content:
             - { value: grafite, label: Grafite }
             - { value: laranja, label: Laranja }
             - { value: areia, label: Areia }
+
+  # Lista de temas salvos: cada tema cadastrado aqui vira uma opção no campo "Tema" dos materiais
+  - name: temas
+    label: Temas
+    type: collection
+    path: src/content/temas
+    view:
+      fields: [nome]
+      default: { sort: nome, order: asc }
+    fields:
+      - name: nome
+        label: Nome do tema
+        description: Como deve aparecer no filtro do site, ex. "Armazenagem".
+        type: string
+        required: true

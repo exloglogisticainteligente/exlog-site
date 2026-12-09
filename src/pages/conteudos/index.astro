@@ -2,20 +2,31 @@
 import Layout from '../../layouts/Layout.astro';
 import TopoPagina from '../../components/TopoPagina.astro';
 import CartaoConteudo from '../../components/CartaoConteudo.astro';
+import CartaoMaterial from '../../components/CartaoMaterial.astro';
 import { getCollection } from 'astro:content';
 
-// Todos os conteúdos, do mais recente para o mais antigo
-const conteudos = (await getCollection('conteudos'))
-  .sort((a, b) => b.data.data.valueOf() - a.data.data.valueOf());
+// Junta artigos e materiais em PDF numa lista só, marcando o tipo de cada um
+const artigos = (await getCollection('conteudos')).map((item) => ({ tipo: 'artigo' as const, item }));
+const pdfs = (await getCollection('materiais')).map((item) => ({ tipo: 'pdf' as const, item }));
 
-const temas = ['Todos', 'Lean', 'KPIs', 'Gestão', 'Ferramentas da qualidade'];
+// Mais recentes primeiro; na mesma data, PDFs de uma série na ordem das partes
+const itens = [...artigos, ...pdfs].sort(
+  (a, b) =>
+    b.item.data.data.valueOf() - a.item.data.data.valueOf() ||
+    (a.tipo === 'pdf' && b.tipo === 'pdf' ? (a.item.data.parte ?? 0) - (b.item.data.parte ?? 0) : 0),
+);
+
+// Os filtros saem dos temas que já foram usados (sem repetir), em ordem alfabética
+const temas = ['Todos', ...new Set(itens.map((i) => i.item.data.tema))].sort((a, b) =>
+  a === 'Todos' ? -1 : b === 'Todos' ? 1 : a.localeCompare(b, 'pt-BR'),
+);
 ---
-<Layout title="Conteúdos" description="Artigos, vídeos e guias de logística na prática: gestão, operação, metodologias e KPIs.">
+<Layout title="Conteúdos" description="Artigos, guias e materiais em PDF de logística na prática: gestão, operação, metodologias e KPIs.">
   <main>
     <TopoPagina
       sobretitulo="CONTEÚDOS"
       titulo="Logística na prática, um tema por vez"
-      texto="Artigos, vídeos e guias sobre gestão, operação, metodologias e KPIs. Escolha um tema e aplique na sua rotina."
+      texto="Artigos, guias e materiais em PDF para abrir ou baixar, sem cadastro. Escolha um tema e aplique na sua rotina."
     />
 
     <section class="container lista">
@@ -28,7 +39,9 @@ const temas = ['Todos', 'Lean', 'KPIs', 'Gestão', 'Ferramentas da qualidade'];
       </div>
 
       <div class="grade">
-        {conteudos.map((item) => <CartaoConteudo item={item} />)}
+        {itens.map((i) =>
+          i.tipo === 'artigo' ? <CartaoConteudo item={i.item} /> : <CartaoMaterial item={i.item} />,
+        )}
       </div>
     </section>
   </main>

@@ -21,12 +21,16 @@ permite uso comercial.
 ## Estrutura
 - src/layouts/Layout.astro: moldura de todas as páginas (head, fontes, Header, Footer, script do Brevo)
 - src/components/: Header (menu com item ativo e menu compacto no celular), Footer, TopoPagina,
-  CapaEbook, CartaoConteudo
-- src/pages/: index, conteudos/index, conteudos/[id], materiais, ebook, consultoria, obrigado, 404
+  CapaEbook, CartaoConteudo (artigo), CartaoMaterial (PDF com abrir/baixar)
+- src/pages/: index, conteudos/index, conteudos/[id], ebook, consultoria, obrigado, 404
 - src/content/conteudos/*.md: artigos em Markdown; a ficha (schema) fica em src/content.config.ts
 - src/styles/global.css: variáveis de cor e fonte e as classes compartilhadas
 - src/content/materiais/*.md: fichas dos materiais em PDF (tema, série, parte, páginas, arquivo); o PDF fica em
-  public/materiais. Cadastro feito pelo painel Pages CMS (app.pagescms.org), configurado em .pages.yml
+  public/materiais. Aparecem na página Conteúdos junto com os artigos (não existe mais página Materiais;
+  /materiais redireciona para /conteudos em astro.config.mjs). Cadastro pelo painel Pages CMS
+  (app.pagescms.org), configurado em .pages.yml
+- src/content/temas/*.md: temas salvos (campo nome); o tema é texto livre e o painel sugere os desta lista.
+  Os filtros da página Conteúdos são gerados a partir dos temas usados
 - public/img (logo, selo, foto) e public/materiais (PDFs para abrir ou baixar)
 
 ## Identidade visual

@@ -10,7 +10,7 @@ const conteudos = defineCollection({
   schema: z.object({
     titulo: z.string(),
     descricao: z.string(),
-    tema: z.enum(['Lean', 'KPIs', 'Gestão', 'Ferramentas da qualidade']),
+    tema: z.string().trim().min(1), // texto livre; os temas usados viram os filtros da página
     formato: z.enum(['Artigo', 'Vídeo', 'Guia', 'Carrossel']),
     data: z.coerce.date(),
     capa: z.string(),
@@ -30,7 +30,7 @@ const materiais = defineCollection({
   schema: z.object({
     titulo: z.string(),
     descricao: z.string(),
-    tema: z.enum(['Lean', 'KPIs', 'Gestão', 'Ferramentas da qualidade']),
+    tema: z.string().trim().min(1), // texto livre; os temas usados viram os filtros da página
     tipo: z.enum(['Guia', 'Checklist', 'Planilha', 'Modelo', 'Ebook']).default('Guia'),
     // Série e parte são opcionais; campo deixado em branco no painel conta como "sem série"
     serie: z.preprocess(vazioViraNada, z.string().optional()), // ex.: "KPIs na prática"

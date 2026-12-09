@@ -1,7 +1,6 @@
 ---
 const links = [
   { href: '/conteudos', texto: 'Conteúdos' },
-  { href: '/materiais', texto: 'Materiais grátis' },
   { href: '/ebook', texto: 'Ebook' },
   { href: '/consultoria', texto: 'Consultoria' },
 ];
@@ -33,7 +32,7 @@ const atual = Astro.url.pathname;
           {link.texto}
         </a>
       ))}
-      <a href="/materiais" class="botao-laranja">Baixar material grátis</a>
+      <a href="/conteudos" class="botao-laranja">Baixar material grátis</a>
     </nav>
   </div>
 </header>
