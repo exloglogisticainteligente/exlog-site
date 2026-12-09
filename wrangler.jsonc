@@ -1,7 +1,7 @@
 // Configuração do Cloudflare Workers (site estático).
 // O Cloudflare roda "npm run build" e publica o conteúdo da pasta ./dist.
 {
-  "name": "exlog",
+  "name": "exlog-site",
   "compatibility_date": "2026-12-08",
   "assets": {
     "directory": "./dist",
