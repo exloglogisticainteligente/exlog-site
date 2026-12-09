@@ -2,8 +2,8 @@
 
 ## O projeto
 Site da EXLOG, marca de conteúdo educativo de logística do Ricardo Rodrigues (Analista de Logística).
-Objetivos: publicar conteúdos (Lean, KPIs, gestão, ferramentas da qualidade), capturar e-mails com
-materiais gratuitos, vender o "Ebook Logística" (em desenvolvimento) e apresentar a consultoria do Ricardo
+Objetivos: publicar conteúdos (Lean, KPIs, gestão, ferramentas da qualidade), oferecer materiais gratuitos
+em PDF (abrir ou baixar, sem pedir e-mail), capturar e-mails para a lista do ebook, vender o "Ebook Logística" (em desenvolvimento) e apresentar a consultoria do Ricardo
 (mapeamento de processos, gestão e indicadores).
 Público: analistas, líderes, supervisores, coordenadores, gerentes de logística e estudantes.
 
@@ -25,7 +25,9 @@ permite uso comercial.
 - src/pages/: index, conteudos/index, conteudos/[id], materiais, ebook, consultoria, obrigado, 404
 - src/content/conteudos/*.md: artigos em Markdown; a ficha (schema) fica em src/content.config.ts
 - src/styles/global.css: variáveis de cor e fonte e as classes compartilhadas
-- public/img (logo, selo, foto) e public/materiais (arquivos para download)
+- src/content/materiais/*.md: fichas dos materiais em PDF (tema, série, parte, páginas, arquivo); o PDF fica em
+  public/materiais. Cadastro feito pelo painel Pages CMS (app.pagescms.org), configurado em .pages.yml
+- public/img (logo, selo, foto) e public/materiais (PDFs para abrir ou baixar)
 
 ## Identidade visual
 - Cores: laranja #FE6124 (destaques e botões), laranja-texto #B8410F (texto pequeno), grafite #272727,

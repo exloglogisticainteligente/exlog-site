@@ -1,0 +1,74 @@
+# Configuração do painel Pages CMS (app.pagescms.org)
+# Define o formulário de cadastro dos materiais em PDF e onde cada coisa é salva.
+
+media:
+  # Os PDFs enviados pelo painel vão para public/materiais e o site os serve em /materiais
+  input: public/materiais
+  output: /materiais
+  extensions: [pdf]
+  maxsize: 25MB # limite do Cloudflare por arquivo
+
+content:
+  - name: materiais
+    label: Materiais grátis (PDF)
+    type: collection
+    path: src/content/materiais
+    exclude: [.gitkeep]
+    view:
+      fields: [titulo, tema, serie, data]
+      default: { sort: data, order: desc }
+    fields:
+      - name: titulo
+        label: Título
+        type: string
+        required: true
+      - name: descricao
+        label: Descrição curta (aparece no cartão)
+        type: text
+        required: true
+      - name: arquivo
+        label: Arquivo PDF
+        type: file
+        required: true
+        options:
+          extensions: [pdf]
+      - name: paginas
+        label: Número de páginas do PDF
+        type: number
+        required: true
+        options: { min: 1 }
+      - name: tema
+        label: Tema (filtro da página)
+        type: select
+        required: true
+        options:
+          values: [Lean, KPIs, Gestão, Ferramentas da qualidade]
+      - name: tipo
+        label: Tipo de material
+        type: select
+        default: Guia
+        options:
+          values: [Guia, Checklist, Planilha, Modelo, Ebook]
+      - name: serie
+        label: Série (opcional)
+        description: Nome da série, ex. "KPIs na prática". Deixe em branco se o material for avulso.
+        type: string
+      - name: parte
+        label: Parte da série (opcional)
+        description: Posição do material dentro da série, ex. 1, 2, 3.
+        type: number
+        options: { min: 1 }
+      - name: data
+        label: Data de publicação
+        type: date
+        required: true
+        options: { format: yyyy-MM-dd }
+      - name: corCapa
+        label: Cor da capa
+        type: select
+        default: grafite
+        options:
+          values:
+            - { value: grafite, label: Grafite }
+            - { value: laranja, label: Laranja }
+            - { value: areia, label: Areia }
