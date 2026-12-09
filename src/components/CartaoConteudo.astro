@@ -1,0 +1,39 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  item: CollectionEntry<'conteudos'>;
+}
+const { item } = Astro.props;
+
+// Tabela de cores: cada corCapa vira um fundo e uma cor de texto
+const cores = {
+  grafite: { fundo: 'var(--grafite)', texto: 'var(--laranja)' },
+  laranja: { fundo: 'var(--laranja)', texto: 'var(--grafite)' },
+  areia: { fundo: 'var(--areia)', texto: 'var(--grafite)' },
+};
+const cor = cores[item.data.corCapa];
+
+// Texto do botão conforme o formato
+const acoes = { Artigo: 'Ler artigo', Vídeo: 'Assistir', Guia: 'Ler guia', Carrossel: 'Ver carrossel' };
+---
+<article class="cartao" data-tema={item.data.tema}>
+  <div class="cartao-capa" style={`background: ${cor.fundo}`}>
+    <p style={`color: ${cor.texto}`}>{item.data.capa}</p>
+  </div>
+  <div class="cartao-corpo">
+    <p class="tag">{item.data.tema.toUpperCase()} · {item.data.formato.toUpperCase()}</p>
+    <h3>{item.data.titulo}</h3>
+    <p class="cartao-texto">{item.data.descricao}</p>
+    <a href={`/conteudos/${item.id}`} class="link-forte">{acoes[item.data.formato]} →</a>
+  </div>
+</article>
+
+<style>
+  .cartao { background: #FFFFFF; border: 1px solid var(--borda); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+  .cartao-capa { height: 170px; padding: 26px; display: flex; align-items: flex-end; }
+  .cartao-capa p { margin: 0; font-family: var(--fonte-titulo); font-weight: 800; font-size: 34px; line-height: 1.05; }
+  .cartao-corpo { padding: 24px; display: flex; flex-direction: column; gap: 10px; flex-grow: 1; }
+  .cartao-corpo h3 { margin: 0; font-size: 21px; line-height: 1.25; }
+  .cartao-texto { margin: 0; color: var(--cinza); font-size: 16px; flex-grow: 1; }
+</style>

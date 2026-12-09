@@ -1,0 +1,66 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import TopoPagina from '../../components/TopoPagina.astro';
+import CartaoConteudo from '../../components/CartaoConteudo.astro';
+import { getCollection } from 'astro:content';
+
+// Todos os conteúdos, do mais recente para o mais antigo
+const conteudos = (await getCollection('conteudos'))
+  .sort((a, b) => b.data.data.valueOf() - a.data.data.valueOf());
+
+const temas = ['Todos', 'Lean', 'KPIs', 'Gestão', 'Ferramentas da qualidade'];
+---
+<Layout title="Conteúdos" description="Artigos, vídeos e guias de logística na prática: gestão, operação, metodologias e KPIs.">
+  <main>
+    <TopoPagina
+      sobretitulo="CONTEÚDOS"
+      titulo="Logística na prática, um tema por vez"
+      texto="Artigos, vídeos e guias sobre gestão, operação, metodologias e KPIs. Escolha um tema e aplique na sua rotina."
+    />
+
+    <section class="container lista">
+      <div class="filtros" role="group" aria-label="Filtrar por tema">
+        {temas.map((tema, i) => (
+          <button type="button" class="filtro" data-filtro={tema} aria-pressed={i === 0 ? 'true' : 'false'}>
+            {tema}
+          </button>
+        ))}
+      </div>
+
+      <div class="grade">
+        {conteudos.map((item) => <CartaoConteudo item={item} />)}
+      </div>
+    </section>
+  </main>
+</Layout>
+
+<script>
+  // Este código roda NO NAVEGADOR do visitante
+  const botoes = document.querySelectorAll<HTMLButtonElement>('[data-filtro]');
+  const cartoes = document.querySelectorAll<HTMLElement>('[data-tema]');
+
+  botoes.forEach((botao) => {
+    botao.addEventListener('click', () => {
+      const tema = botao.dataset.filtro;
+
+      // Esconde os cartões de outros temas
+      cartoes.forEach((cartao) => {
+        cartao.hidden = tema !== 'Todos' && cartao.dataset.tema !== tema;
+      });
+
+      // Marca qual botão está ativo
+      botoes.forEach((b) => b.setAttribute('aria-pressed', String(b === botao)));
+    });
+  });
+</script>
+
+<style>
+  .lista { padding-top: 48px; padding-bottom: 88px; display: flex; flex-direction: column; gap: 32px; }
+  .filtros { display: flex; flex-wrap: wrap; gap: 10px; }
+  .filtro {
+    font: inherit; font-size: 15px; font-weight: 600; padding: 10px 18px; border-radius: 999px; cursor: pointer;
+    background: #FFFFFF; color: var(--grafite); border: 2px solid var(--borda);
+  }
+  .filtro[aria-pressed='true'] { background: var(--grafite); color: #FFFFFF; border-color: var(--grafite); }
+  .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+</style>

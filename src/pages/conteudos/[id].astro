@@ -16,7 +16,7 @@ const { item } = Astro.props;
 const { Content, headings } = await render(item);
 
 const dataFormatada = item.data.data.toLocaleDateString('pt-BR', {
-  day: '2-digit', month: 'long', year: 'numeric',
+  day: '2-digit', month: 'long', year: 'numeric', timeZone: 'UTC',
 });
 const sumario = headings.filter((h) => h.depth === 2);
 ---

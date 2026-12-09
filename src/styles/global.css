@@ -117,3 +117,6 @@ main { flex: 1; width: 100%; }
 
   .formulario select { font: inherit; padding: 16px; border-radius: 8px; border: 2px solid #5A5A5A; background: #FFFFFF; color: var(--grafite); }
 .botao-laranja { background: var(--laranja); color: var(--grafite); }
+
+/* Garante que elementos com o atributo hidden fiquem escondidos */
+[hidden] { display: none !important; }
