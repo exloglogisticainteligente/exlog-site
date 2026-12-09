@@ -1,0 +1,144 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CapaEbook from '../components/CapaEbook.astro';
+
+const publicos = [
+  { quem: 'Analistas de logística', porque: 'que querem base sólida para crescer' },
+  { quem: 'Líderes e supervisores', porque: 'que precisam organizar e medir a operação' },
+  { quem: 'Coordenadores e gerentes', porque: 'que querem uma visão estratégica da logística' },
+  { quem: 'Estudantes', porque: 'que querem ligar a teoria à prática' },
+];
+
+const capitulos = [
+  { numero: '01', titulo: 'Fundamentos de Operações e Logística', status: '',
+    topicos: ['O que é logística e de onde ela veio', 'Objetivos estratégicos da logística empresarial',
+              'O papel da logística nas operações', 'Principais atividades logísticas',
+              'Da logística tradicional à estratégica', 'Tendências e inovações'] },
+  { numero: '02', titulo: 'Fundamentos da Administração', status: '',
+    topicos: ['O que é administração', 'Os pais da administração e seus legados',
+              'As principais escolas do pensamento administrativo', 'As funções administrativas',
+              'A administração no contexto atual'] },
+  { numero: '03', titulo: 'Logística na prática', status: 'Em produção',
+    topicos: ['Os 7 KPIs da saúde da operação', 'Matriz GUT para priorizar',
+              'Lean e os 8 desperdícios no CD', 'Diagrama de Espaguete no picking'] },
+];
+
+const perguntas = [
+  { p: 'Em que formato vem o ebook?', r: 'PDF, para ler no computador, tablet ou celular.' },
+  { p: 'Como recebo depois de comprar?', r: 'O acesso chega no seu e-mail, enviado pela plataforma de pagamento.' },
+  { p: 'E se eu não gostar?', r: '[POLÍTICA DE GARANTIA E REEMBOLSO]' },
+];
+---
+<Layout title="Ebook Logística" description="Ebook da EXLOG: fundamentos de operações, logística e administração, com capítulos práticos.">
+  <main>
+    <!-- TOPO -->
+    <section class="faixa-areia">
+      <div class="container ebook-topo">
+        <CapaEbook />
+        <div class="ebook-texto">
+          <p class="sobretitulo">EBOOK · EM DESENVOLVIMENTO</p>
+          <h1>Da teoria ao chão do armazém</h1>
+          <p class="ebook-sub">
+            Os fundamentos de operações, logística e administração, com capítulos práticos
+            de KPIs, Lean e ferramentas da qualidade para aplicar na sua rotina.
+          </p>
+          <form class="lista-espera">
+            <div>
+              <label for="email-ebook">Avise-me no lançamento</label>
+              <input id="email-ebook" name="email" type="email" placeholder="nome@empresa.com.br" required />
+            </div>
+            <button type="submit" class="botao botao-escuro">Entrar na lista</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- PARA QUEM É -->
+    <section class="container secao">
+      <p class="sobretitulo">PARA QUEM É</p>
+      <div class="grade-publicos">
+        {publicos.map((item) => (
+          <div class="publico">
+            <p class="publico-quem">{item.quem}</p>
+            <p>{item.porque}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- SUMÁRIO -->
+    <section class="container secao sem-topo">
+      <p class="sobretitulo">O QUE VOCÊ VAI APRENDER</p>
+      <h2>Sumário</h2>
+      <div class="grade-capitulos">
+        {capitulos.map((cap) => (
+          <article class="capitulo">
+            <div class="capitulo-cabeca">
+              <span class="capitulo-numero">CAPÍTULO {cap.numero}</span>
+              {cap.status && <span class="selo">{cap.status}</span>}
+            </div>
+            <h3>{cap.titulo}</h3>
+            <ul>
+              {cap.topicos.map((t) => <li>{t}</li>)}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- AUTOR + PERGUNTAS -->
+    <section class="container autor-faq">
+      <div class="autor">
+        <p class="sobretitulo laranja">SOBRE O AUTOR</p>
+        <h2>Ricardo Rodrigues</h2>
+        <p>Analista de Logística desde 2020, graduado em Logística, pós-graduado em Gestão de Processos Logísticos e Green Belt em Lean Six Sigma.</p>
+        <a href="/consultoria">Conheça o Ricardo →</a>
+      </div>
+      <div class="faq">
+        <h2>Perguntas frequentes</h2>
+        {perguntas.map((item) => (
+          <details>
+            <summary>{item.p}</summary>
+            <p>{item.r}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  </main>
+</Layout>
+
+<style>
+  .ebook-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 56px; padding-top: 80px; padding-bottom: 80px; }
+  .ebook-texto { flex: 1 1 480px; display: flex; flex-direction: column; gap: 18px; }
+  .ebook-texto h1 { margin: 0; font-weight: 800; font-size: clamp(34px, 5vw, 48px); line-height: 1.08; letter-spacing: -0.02em; }
+  .ebook-sub { margin: 0; font-size: 19px; color: var(--cinza); }
+  .lista-espera { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; padding-top: 8px; }
+  .lista-espera div { flex: 1 1 240px; display: flex; flex-direction: column; gap: 6px; }
+  .lista-espera label { font-weight: 600; font-size: 15px; }
+  .lista-espera input { font: inherit; padding: 14px; border-radius: 8px; border: 2px solid #BDB9B1; background: #FFFFFF; }
+  .lista-espera button { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
+
+  .sem-topo { padding-top: 0; }
+  .grade-publicos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; padding-top: 8px; }
+  .publico { background: #FFFFFF; border: 1px solid var(--borda); border-radius: 14px; padding: 22px; }
+  .publico p { margin: 0; color: var(--cinza); font-size: 15px; }
+  .publico .publico-quem { color: var(--grafite); font-weight: 600; font-size: 17px; }
+
+  .grade-capitulos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+  .capitulo { background: #FFFFFF; border: 1px solid var(--borda); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 10px; }
+  .capitulo h3 { margin: 0; font-size: 22px; line-height: 1.25; }
+  .capitulo ul { margin: 0; padding-left: 20px; color: var(--cinza); font-size: 15px; display: flex; flex-direction: column; gap: 4px; }
+  .capitulo-cabeca { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .capitulo-numero { font-family: var(--fonte-mono); font-size: 14px; color: var(--laranja-texto); }
+  .selo { background: var(--laranja); font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+
+  .autor-faq { display: flex; flex-wrap: wrap; gap: 24px; padding-bottom: 88px; }
+  .autor-faq h2 { margin: 0; font-weight: 800; font-size: 28px; }
+  .autor { flex: 1 1 340px; background: var(--grafite); color: #FFFFFF; border-radius: 20px; padding: 36px; display: flex; flex-direction: column; gap: 12px; }
+  .autor p { margin: 0; color: #D6D3CC; }
+  .autor a { color: #FFFFFF; font-weight: 600; }
+  .faq { flex: 2 1 460px; background: #FFFFFF; border: 1px solid var(--borda); border-radius: 20px; padding: 36px; display: flex; flex-direction: column; gap: 12px; }
+  .faq details { border-top: 1px solid var(--borda); padding-top: 12px; }
+  .faq summary { font-weight: 600; cursor: pointer; }
+  .faq details p { margin: 8px 0 0; color: var(--cinza); }
+</style>

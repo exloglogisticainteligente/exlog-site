@@ -1,0 +1,23 @@
+---
+// Capa do ebook, usada na Home e na página do Ebook
+---
+<div class="capa">
+  <img src="/img/exlog-logo.png" alt="" width="150" />
+  <div>
+    <p class="capa-nome">Ebook<br />Logística</p>
+    <p class="capa-sub">Fundamentos e prática da operação</p>
+  </div>
+  <div class="capa-faixa"></div>
+</div>
+
+<style>
+  .capa {
+    flex: 0 1 320px; aspect-ratio: 3 / 4; background: #FFFFFF; border-radius: 12px;
+    box-shadow: 0 24px 48px rgba(39, 39, 39, 0.18); padding: 36px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .capa p { margin: 0; }
+  .capa-nome { font-family: var(--fonte-titulo); font-weight: 800; font-size: 40px; line-height: 1.05; }
+  .capa-sub { margin-top: 8px !important; color: var(--cinza); font-size: 15px; }
+  .capa-faixa { height: 10px; background: var(--laranja); border-radius: 4px; }
+</style>

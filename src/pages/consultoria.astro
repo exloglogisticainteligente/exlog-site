@@ -1,0 +1,169 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const formacao = [
+  'Pós-graduação em Gestão de Processos Logísticos', 'Graduação em Logística',
+  'Green Belt Lean Six Sigma', 'MASP', 'Power BI · Power Apps', 'SQL · Python · Databricks',
+];
+
+const servicos = [
+  { titulo: 'Mapeamento de processos',
+    texto: 'Desenho do fluxo como ele é hoje, identificação de gargalos e desperdícios e o fluxo proposto.',
+    itens: ['Fluxogramas e procedimentos (POP)', 'Diagrama de Espaguete e Lean', 'Pontos de controle e responsáveis'] },
+  { titulo: 'Gestão e indicadores',
+    texto: 'KPIs certos, metas claras e painéis que mostram onde agir, não só números bonitos.',
+    itens: ['Definição de KPIs e metas', 'Dashboards em Power BI', 'Rotina de acompanhamento'] },
+  { titulo: 'Consultoria em operação',
+    texto: 'Diagnóstico da operação e plano de ação para estoque, armazenagem e expedição.',
+    itens: ['Acuracidade e controle de estoque', 'Layout, endereçamento e picking', 'Apps simples para a rotina (Power Apps)'] },
+];
+
+const etapas = [
+  { n: '01', nome: 'Diagnóstico', texto: 'Conversa e visita ao processo' },
+  { n: '02', nome: 'Mapeamento', texto: 'Fluxo atual e dados medidos' },
+  { n: '03', nome: 'Plano de ação', texto: 'Prioridades e responsáveis' },
+  { n: '04', nome: 'Acompanhamento', texto: 'Indicadores e ajustes' },
+];
+
+const cases = [
+  { escuro: true, tag: 'LEAN SIX SIGMA · PROJETO GREEN BELT', titulo: 'Redução de erros na separação de pedidos',
+    desafio: 'divergências no picking, causadas pela mistura de SKUs no mesmo endereço e pela falta de dupla checagem.',
+    solucao: 'validação sistêmica, auditorias de endereçamento e novos indicadores de qualidade.',
+    rotulo: 'Meta:', resultado: '−24,38% de erros (de 4.941 para 3.736 ocorrências até o fim de 2026)' },
+  { escuro: false, tag: 'CONTROLE DE ESTOQUE · POWER APPS + POWER BI', titulo: 'Aplicativo de Controle de Bloqueios',
+    desafio: 'posições bloqueadas no CD sem distribuição nem registro padronizado das auditorias.',
+    solucao: 'app em Power Apps que distribui e registra as auditorias, alimentando um indicador em Power BI.',
+    rotulo: 'Meta da operação:', resultado: 'menos de 2.000 bloqueios por dia' },
+  { escuro: false, tag: 'PROCESSOS · FIRST, MIDDLE E LAST MILE', titulo: 'Mapeamento e redesenho de fluxos logísticos',
+    desafio: 'gargalos e falta de padrão entre mini CDs e hubs.',
+    solucao: 'mapeamento e redesenho dos fluxos, auditorias nas operações e treinamentos com Lean e PDCA.',
+    rotulo: 'Resultado:', resultado: 'fluxos padronizados em toda a empresa, com cada etapa conectada no sistema e na operação' },
+  { escuro: true, tag: 'CAPACITAÇÃO · SITE DE TREINAMENTOS', titulo: 'Plataforma de treinamentos da operação',
+    desafio: 'processos executados de formas diferentes por cada equipe.',
+    solucao: 'site com materiais práticos e teóricos de Excel, PDCA, 5S e gestão, para padronizar e capacitar as equipes.',
+    rotulo: 'Resultado:', resultado: 'uma regional inteira treinada, mais de 90 pessoas em uma única call' },
+];
+---
+<Layout title="Consultoria" description="Ricardo Rodrigues: mapeamento de processos, gestão, indicadores e consultoria em operações logísticas.">
+  <main>
+    <!-- QUEM SOU -->
+    <section class="container quem-sou">
+      <img src="/img/ricardo.jpg" alt="Ricardo Rodrigues" class="foto" width="380" height="475" />
+      <div class="quem-texto">
+        <p class="sobretitulo">QUEM ESTÁ POR TRÁS DA EXLOG</p>
+        <h1>Ricardo Rodrigues</h1>
+        <p class="cargo">Planejamento logístico · Processos, estoque e indicadores</p>
+        <p class="resumo">
+          Comecei no chão da operação, no recebimento, na triagem e na expedição, e hoje atuo com planejamento
+          logístico, gestão de estoques e indicadores em Power BI. Desde 2020 na logística, transformo problemas
+          do dia a dia em processos claros, indicadores confiáveis e ferramentas que a equipe realmente usa.
+        </p>
+        <ul class="etiquetas">
+          {formacao.map((f) => <li>{f}</li>)}
+        </ul>
+        <div class="botoes">
+          <a href="#contato" class="botao botao-escuro">Vamos conversar</a>
+          <a href="https://www.linkedin.com/in/ricardo-rodrigues-melo" class="botao botao-contorno" target="_blank" rel="noopener">Ver perfil no LinkedIn</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVIÇOS -->
+    <section class="faixa-branca">
+      <div class="container secao">
+        <p class="sobretitulo">COMO POSSO AJUDAR</p>
+        <h2>Da operação ao indicador, com o pé no chão do armazém</h2>
+        <div class="grade-3">
+          {servicos.map((s) => (
+            <article class="servico">
+              <h3>{s.titulo}</h3>
+              <p>{s.texto}</p>
+              <ul>{s.itens.map((i) => <li>{i}</li>)}</ul>
+            </article>
+          ))}
+        </div>
+        <ol class="etapas">
+          {etapas.map((e) => (
+            <li><span>{e.n}</span><strong>{e.nome}</strong><small>{e.texto}</small></li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- CASES -->
+    <section class="container secao">
+      <p class="sobretitulo">CASES DE SUCESSO</p>
+      <h2>Problemas reais, soluções que ficaram</h2>
+      <div class="grade-cases">
+        {cases.map((c) => (
+          <article class:list={['case', { escuro: c.escuro }]}>
+            <p class="tag">{c.tag}</p>
+            <h3>{c.titulo}</h3>
+            <p><strong>Desafio:</strong> {c.desafio}</p>
+            <p><strong>Solução:</strong> {c.solucao}</p>
+            <p><strong>{c.rotulo}</strong> <span class="resultado">{c.resultado}</span></p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- CONTATO -->
+    <section id="contato" class="container">
+      <div class="bloco-escuro">
+        <div class="bloco-texto">
+          <p class="sobretitulo laranja">CONTATO</p>
+          <h2>Vamos conversar sobre a sua operação</h2>
+          <p>Conte o desafio em poucas linhas. Eu respondo por e-mail para marcarmos uma conversa inicial.</p>
+          <p><strong>exlog.logisticainteligente@gmail.com</strong></p>
+        </div>
+        <form class="formulario">
+          <label for="nome">Nome</label>
+          <input id="nome" name="nome" type="text" required />
+          <label for="empresa">Empresa</label>
+          <input id="empresa" name="empresa" type="text" />
+          <label for="email">E-mail</label>
+          <input id="email" name="email" type="email" required />
+          <label for="mensagem">Qual é o desafio?</label>
+          <textarea id="mensagem" name="mensagem" rows="4" required></textarea>
+          <button type="submit">Enviar mensagem</button>
+        </form>
+      </div>
+    </section>
+  </main>
+</Layout>
+
+<style>
+  .quem-sou { display: flex; flex-wrap: wrap; align-items: center; gap: 56px; padding-top: 80px; padding-bottom: 80px; }
+  .foto { flex: 0 1 380px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 20px; background: var(--areia); }
+  .quem-texto { flex: 1 1 480px; display: flex; flex-direction: column; gap: 18px; }
+  .quem-texto h1 { margin: 0; font-weight: 800; font-size: clamp(36px, 5vw, 50px); letter-spacing: -0.02em; }
+  .quem-texto p { margin: 0; }
+  .cargo { font-family: var(--fonte-titulo); font-weight: 700; font-size: 22px; color: #D24A12; }
+  .resumo { font-size: 19px; color: var(--cinza); }
+  .etiquetas { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 10px; }
+  .etiquetas li { background: #FFFFFF; border: 1px solid var(--borda); border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 500; }
+  .botoes { display: flex; flex-wrap: wrap; gap: 14px; }
+
+  .grade-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+  .servico { background: var(--offwhite); border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 12px; }
+  .servico h3 { margin: 0; font-size: 23px; }
+  .servico p { margin: 0; color: var(--cinza); font-size: 16px; }
+  .servico ul { margin: 0; padding-left: 20px; color: var(--cinza); font-size: 15px; }
+  .etapas { margin: 24px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .etapas li { border-top: 4px solid var(--laranja); padding-top: 14px; display: flex; flex-direction: column; }
+  .etapas span { font-family: var(--fonte-mono); color: var(--laranja-texto); font-size: 14px; }
+  .etapas small { color: var(--cinza); font-size: 15px; }
+
+  .grade-cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 24px; }
+  .case { background: #FFFFFF; border: 1px solid var(--borda); border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 12px; }
+  .case h3 { margin: 0; font-size: 23px; line-height: 1.25; }
+  .case p { margin: 0; font-size: 15px; color: var(--cinza); }
+  .case strong { color: var(--grafite); }
+  .resultado { font-family: var(--fonte-titulo); font-weight: 800; color: #D24A12; }
+  .escuro { background: var(--grafite); border-color: var(--grafite); }
+  .escuro h3, .escuro strong { color: #FFFFFF; }
+  .escuro p { color: #D6D3CC; }
+  .escuro .tag, .escuro .resultado { color: var(--laranja); }
+
+  .formulario textarea { font: inherit; padding: 16px; border-radius: 8px; border: 2px solid #5A5A5A; resize: vertical; }
+</style>

@@ -102,9 +102,6 @@ main { flex: 1; width: 100%; }
   /* ---------- Ebook ---------- */
   .faixa-areia { background: var(--areia); }
   .ebook { display: flex; flex-wrap: wrap; align-items: center; gap: 56px; padding-top: 88px; padding-bottom: 88px; }
-  .ebook-capa { flex: 0 1 320px; aspect-ratio: 3 / 4; background: #FFFFFF; border-radius: 12px; box-shadow: 0 24px 48px rgba(39, 39, 39, 0.18); padding: 36px; display: flex; flex-direction: column; justify-content: space-between; }
-  .ebook-nome { margin: 0; font-family: var(--fonte-titulo); font-weight: 800; font-size: 40px; line-height: 1.05; }
-  .ebook-faixa { height: 10px; background: var(--laranja); border-radius: 4px; }
   .ebook-texto { flex: 1 1 420px; display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
   .ebook-texto h2 { margin: 0; font-weight: 800; font-size: clamp(28px, 4vw, 38px); }
   .ebook-texto p { margin: 0; }
