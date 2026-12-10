@@ -15,7 +15,7 @@ content:
     path: src/content/materiais
     exclude: [.gitkeep]
     view:
-      fields: [titulo, tema, serie, data]
+      fields: [titulo, secao, serie, data]
       default: { sort: data, order: desc }
     fields:
       - name: titulo
@@ -37,14 +37,14 @@ content:
         type: number
         required: true
         options: { min: 1 }
-      - name: tema
-        label: Tema (filtro da página Conteúdos)
-        description: Digite para buscar. Tema novo? Cadastre antes em "Temas" no menu.
+      - name: secao
+        label: Seção (folha da página Conteúdos)
+        description: Digite para buscar. Seção nova? Crie antes em "Seções" no menu.
         type: reference
         required: true
         options:
-          collection: temas
-          value: '{fields.nome}'
+          collection: secoes
+          value: '{path}'
           label: '{fields.nome}'
           search: nome
       - name: tipo
@@ -77,17 +77,35 @@ content:
             - { value: laranja, label: Laranja }
             - { value: areia, label: Areia }
 
-  # Lista de temas salvos: cada tema cadastrado aqui vira uma opção no campo "Tema" dos materiais
-  - name: temas
-    label: Temas
+  # Seções da página Conteúdos: cada uma vira uma "folha" da pilha, na ordem escolhida
+  - name: secoes
+    label: Seções
     type: collection
-    path: src/content/temas
+    path: src/content/secoes
     view:
-      fields: [nome]
-      default: { sort: nome, order: asc }
+      fields: [nome, ordem, cor]
+      default: { sort: ordem, order: asc }
     fields:
       - name: nome
-        label: Nome do tema
-        description: Como deve aparecer no filtro do site, ex. "Armazenagem".
+        label: Nome da seção
+        description: Título da folha, ex. "Armazenagem".
         type: string
         required: true
+      - name: descricao
+        label: Descrição da seção
+        description: Texto livre que aparece abaixo do título. Pode usar quebras de linha.
+        type: text
+      - name: ordem
+        label: Ordem na pilha
+        description: 1 aparece primeiro, 2 depois, e assim por diante.
+        type: number
+        options: { min: 1 }
+      - name: cor
+        label: Cor da folha
+        type: select
+        default: areia
+        options:
+          values:
+            - { value: grafite, label: Grafite }
+            - { value: laranja, label: Laranja }
+            - { value: areia, label: Areia }

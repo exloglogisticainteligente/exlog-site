@@ -2,8 +2,8 @@
 
 ## O projeto
 Site da EXLOG, marca de conteúdo educativo de logística do Ricardo Rodrigues (Analista de Logística).
-Objetivos: publicar conteúdos (Lean, KPIs, gestão, ferramentas da qualidade), oferecer materiais gratuitos
-em PDF (abrir ou baixar, sem pedir e-mail), capturar e-mails para a lista do ebook, vender o "Ebook Logística" (em desenvolvimento) e apresentar a consultoria do Ricardo
+Objetivos: oferecer materiais gratuitos
+em PDF (abrir ou baixar, sem pedir e-mail) organizados em seções, minigames de cálculo logístico, capturar e-mails para a lista do ebook, vender o "Ebook Logística" (em desenvolvimento) e apresentar a consultoria do Ricardo
 (mapeamento de processos, gestão e indicadores).
 Público: analistas, líderes, supervisores, coordenadores, gerentes de logística e estudantes.
 
@@ -21,16 +21,17 @@ permite uso comercial.
 ## Estrutura
 - src/layouts/Layout.astro: moldura de todas as páginas (head, fontes, Header, Footer, script do Brevo)
 - src/components/: Header (menu com item ativo e menu compacto no celular), Footer, TopoPagina,
-  CapaEbook, CartaoConteudo (artigo), CartaoMaterial (PDF com abrir/baixar)
-- src/pages/: index, conteudos/index, conteudos/[id], ebook, consultoria, obrigado, 404
-- src/content/conteudos/*.md: artigos em Markdown; a ficha (schema) fica em src/content.config.ts
+  CapaEbook, CartaoMaterial (PDF com abrir/baixar), Laboratorio (minigames de cálculo logístico)
+- src/pages/: index, conteudos/index, ebook, consultoria, obrigado, 404
+- O site NÃO tem artigos: o conteúdo são os materiais em PDF. Fichas (schemas) em src/content.config.ts
 - src/styles/global.css: variáveis de cor e fonte e as classes compartilhadas
-- src/content/materiais/*.md: fichas dos materiais em PDF (tema, série, parte, páginas, arquivo); o PDF fica em
-  public/materiais. Aparecem na página Conteúdos junto com os artigos (não existe mais página Materiais;
-  /materiais redireciona para /conteudos em astro.config.mjs). Cadastro pelo painel Pages CMS
-  (app.pagescms.org), configurado em .pages.yml
-- src/content/temas/*.md: temas salvos (campo nome); o tema é texto livre e o painel sugere os desta lista.
-  Os filtros da página Conteúdos são gerados a partir dos temas usados
+- src/content/materiais/*.md: fichas dos materiais em PDF (secao, série, parte, páginas, arquivo); o PDF fica em
+  public/materiais. Cadastro pelo painel Pages CMS (app.pagescms.org), configurado em .pages.yml.
+  /materiais e os endereços dos artigos antigos redirecionam para /conteudos (astro.config.mjs)
+- src/content/secoes/*.md: seções criadas pelo Ricardo no painel (nome, descrição livre, ordem, cor). Na página
+  Conteúdos cada seção vira uma "folha" empilhada (sticky); a última folha é o Laboratório (minigames).
+  O material guarda o endereço da ficha da seção (ex.: src/content/secoes/lean.md); src/lib/secoes.ts faz a ligação.
+  PDF com seção inexistente vai para a folha "Outros materiais"
 - public/img (logo, selo, foto) e public/materiais (PDFs para abrir ou baixar)
 
 ## Identidade visual

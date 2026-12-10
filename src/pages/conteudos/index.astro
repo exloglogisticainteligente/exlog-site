@@ -1,79 +1,220 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import TopoPagina from '../../components/TopoPagina.astro';
-import CartaoConteudo from '../../components/CartaoConteudo.astro';
 import CartaoMaterial from '../../components/CartaoMaterial.astro';
+import Laboratorio from '../../components/Laboratorio.astro';
 import { getCollection } from 'astro:content';
+import { carregarSecoes, acharSecao } from '../../lib/secoes';
 
-// Junta artigos e materiais em PDF numa lista só, marcando o tipo de cada um
-const artigos = (await getCollection('conteudos')).map((item) => ({ tipo: 'artigo' as const, item }));
-const pdfs = (await getCollection('materiais')).map((item) => ({ tipo: 'pdf' as const, item }));
-
-// Mais recentes primeiro; na mesma data, PDFs de uma série na ordem das partes
-const itens = [...artigos, ...pdfs].sort(
-  (a, b) =>
-    b.item.data.data.valueOf() - a.item.data.data.valueOf() ||
-    (a.tipo === 'pdf' && b.tipo === 'pdf' ? (a.item.data.parte ?? 0) - (b.item.data.parte ?? 0) : 0),
+// Seções na ordem do painel e materiais do mais recente para o mais antigo
+const secoes = await carregarSecoes();
+const materiais = (await getCollection('materiais')).sort(
+  (a, b) => b.data.data.valueOf() - a.data.data.valueOf() || (a.data.parte ?? 0) - (b.data.parte ?? 0),
 );
 
-// Os filtros saem dos temas que já foram usados (sem repetir), em ordem alfabética
-const temas = ['Todos', ...new Set(itens.map((i) => i.item.data.tema))].sort((a, b) =>
-  a === 'Todos' ? -1 : b === 'Todos' ? 1 : a.localeCompare(b, 'pt-BR'),
-);
+// Cada seção vira uma "folha" com os seus PDFs
+const folhas = secoes.map((s) => ({
+  id: s.id,
+  nome: s.data.nome,
+  descricao: s.data.descricao,
+  cor: s.data.cor,
+  itens: materiais.filter((m) => acharSecao(secoes, m.data.secao)?.id === s.id),
+}));
+
+// PDFs cuja seção foi apagada ou renomeada no painel não somem: vão para "Outros materiais"
+const semSecao = materiais.filter((m) => !acharSecao(secoes, m.data.secao));
+if (semSecao.length > 0) {
+  folhas.push({ id: 'outros', nome: 'Outros materiais', descricao: '', cor: 'areia', itens: semSecao });
+}
+
+const doisDigitos = (i: number) => String(i + 1).padStart(2, '0');
+const contarPdfs = (q: number) => (q === 1 ? '1 PDF' : `${q} PDFs`);
 ---
-<Layout title="Conteúdos" description="Artigos, guias e materiais em PDF de logística na prática: gestão, operação, metodologias e KPIs.">
+<Layout title="Conteúdos" description="Materiais de logística em PDF organizados por seção, e minigames para treinar inventário, auditoria, estoque e picking.">
   <main>
-    <TopoPagina
-      sobretitulo="CONTEÚDOS"
-      titulo="Logística na prática, um tema por vez"
-      texto="Artigos, guias e materiais em PDF para abrir ou baixar, sem cadastro. Escolha um tema e aplique na sua rotina."
-    />
-
-    <section class="container lista">
-      <div class="filtros" role="group" aria-label="Filtrar por tema">
-        {temas.map((tema, i) => (
-          <button type="button" class="filtro" data-filtro={tema} aria-pressed={i === 0 ? 'true' : 'false'}>
-            {tema}
-          </button>
-        ))}
+    <!-- CAPA DA PÁGINA + SUMÁRIO -->
+    <section class="container abertura">
+      <div class="abertura-texto">
+        <p class="sobretitulo">CONTEÚDOS</p>
+        <h1>Uma pilha de material para a sua operação, <span class="destaque">folha por folha.</span></h1>
+        <p class="abertura-sub">
+          Materiais em PDF para abrir ou baixar, sem cadastro, organizados por seção. No fim da pilha, o
+          Laboratório: minigames para treinar as contas do dia a dia.
+        </p>
       </div>
-
-      <div class="grade">
-        {itens.map((i) =>
-          i.tipo === 'artigo' ? <CartaoConteudo item={i.item} /> : <CartaoMaterial item={i.item} />,
-        )}
-      </div>
+      <nav class="sumario" aria-label="Sumário">
+        <p class="sumario-titulo">SUMÁRIO</p>
+        <ol>
+          {folhas.map((f, i) => (
+            <li>
+              <a href={`#secao-${f.id}`}>
+                <span class="sumario-num">{doisDigitos(i)}</span>
+                <span class="sumario-nome">{f.nome}</span>
+                <span class="sumario-qtd">{contarPdfs(f.itens.length)}</span>
+              </a>
+            </li>
+          ))}
+          <li class="sumario-lab">
+            <a href="#laboratorio">
+              <span class="sumario-num">{doisDigitos(folhas.length)}</span>
+              <span class="sumario-nome">Laboratório · minigames</span>
+              <span class="sumario-qtd">4 jogos</span>
+            </a>
+          </li>
+        </ol>
+      </nav>
     </section>
+
+    <!-- A PILHA DE FOLHAS -->
+    <div class="container pilha" data-pilha>
+      {folhas.map((f, i) => (
+        <>
+          <span id={`secao-${f.id}`} class="ancora"></span>
+          <section class={`folha cor-${f.cor}`} data-folha aria-labelledby={`titulo-${f.id}`}>
+            <span class="folha-num" aria-hidden="true">{doisDigitos(i)}</span>
+            <header class="folha-topo">
+              <p class="folha-rotulo">SEÇÃO {doisDigitos(i)} · {contarPdfs(f.itens.length)}</p>
+              <h2 id={`titulo-${f.id}`}>{f.nome}</h2>
+              {f.descricao && <p class="folha-descricao">{f.descricao}</p>}
+            </header>
+            {f.itens.length > 0 ? (
+              <div class="grade">
+                {f.itens.map((m) => <CartaoMaterial item={m} />)}
+              </div>
+            ) : (
+              <p class="folha-vazia">Os materiais desta seção estão a caminho.</p>
+            )}
+          </section>
+        </>
+      ))}
+
+      <span id="laboratorio" class="ancora"></span>
+      <section class="folha cor-lab" data-folha aria-labelledby="titulo-lab">
+        <span class="folha-num" aria-hidden="true">{doisDigitos(folhas.length)}</span>
+        <Laboratorio />
+      </section>
+    </div>
   </main>
 </Layout>
 
 <script>
   // Este código roda NO NAVEGADOR do visitante
-  const botoes = document.querySelectorAll<HTMLButtonElement>('[data-filtro]');
-  const cartoes = document.querySelectorAll<HTMLElement>('[data-tema]');
+  const folhas = [...document.querySelectorAll<HTMLElement>('[data-folha]')];
+  const semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const MARGEM = 16; // espaço livre no topo da tela
+  const DEGRAU = 14; // quanto cada folha fica abaixo da anterior (as "orelhas" da pilha)
 
-  botoes.forEach((botao) => {
-    botao.addEventListener('click', () => {
-      const tema = botao.dataset.filtro;
-
-      // Esconde os cartões de outros temas
-      cartoes.forEach((cartao) => {
-        cartao.hidden = tema !== 'Todos' && cartao.dataset.tema !== tema;
-      });
-
-      // Marca qual botão está ativo
-      botoes.forEach((b) => b.setAttribute('aria-pressed', String(b === botao)));
+  // 1) Onde cada folha gruda: no topo; se for maior que a tela, gruda pelo pé,
+  //    assim dá para ver o conteúdo todo antes da próxima folha cobrir.
+  const posicionar = () => {
+    folhas.forEach((folha, i) => {
+      const topo = MARGEM + i * DEGRAU;
+      const sobra = window.innerHeight - folha.offsetHeight - MARGEM;
+      folha.style.top = `${Math.min(topo, sobra)}px`;
     });
-  });
+  };
+
+  // 2) A folha de baixo encolhe e escurece um pouco conforme a próxima cobre
+  let agendado = false;
+  const cobrir = () => {
+    agendado = false;
+    folhas.forEach((folha, i) => {
+      const proxima = folhas[i + 1];
+      if (!proxima) return;
+      const distancia = proxima.getBoundingClientRect().top - folha.getBoundingClientRect().top;
+      const cobertura = Math.min(Math.max(1 - (distancia - DEGRAU) / (window.innerHeight * 0.8), 0), 1);
+      folha.style.setProperty('--cobertura', cobertura.toFixed(3));
+    });
+  };
+
+  posicionar();
+  new ResizeObserver(posicionar).observe(document.body);
+  if (!semMovimento) {
+    window.addEventListener('scroll', () => {
+      if (!agendado) {
+        agendado = true;
+        requestAnimationFrame(cobrir);
+      }
+    }, { passive: true });
+    cobrir();
+  }
 </script>
 
 <style>
-  .lista { padding-top: 48px; padding-bottom: 88px; display: flex; flex-direction: column; gap: 32px; }
-  .filtros { display: flex; flex-wrap: wrap; gap: 10px; }
-  .filtro {
-    font: inherit; font-size: 15px; font-weight: 600; padding: 10px 18px; border-radius: 999px; cursor: pointer;
-    background: #FFFFFF; color: var(--grafite); border: 2px solid var(--borda);
+  /* ---------- Abertura ---------- */
+  .abertura { display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-end; padding-top: 72px; padding-bottom: 56px; }
+  .abertura-texto { flex: 1 1 520px; display: flex; flex-direction: column; gap: 18px; }
+  .abertura h1 { margin: 0; font-weight: 800; font-size: clamp(34px, 5vw, 54px); line-height: 1.08; letter-spacing: -0.02em; }
+  .abertura-sub { margin: 0; font-size: 19px; color: var(--cinza); max-width: 620px; }
+
+  .sumario { flex: 1 1 340px; background: #FFFFFF; border: 1px solid var(--borda); border-radius: 20px; padding: 22px; }
+  .sumario-titulo { margin: 0 0 8px; font-family: var(--fonte-mono); font-size: 12px; letter-spacing: 0.12em; color: var(--laranja-texto); }
+  .sumario ol { margin: 0; padding: 0; list-style: none; }
+  .sumario a {
+    display: flex; align-items: baseline; gap: 14px; padding: 10px 8px; border-radius: 10px; text-decoration: none;
+    border-bottom: 1px dashed var(--borda); transition: background 0.25s ease, padding 0.25s ease;
   }
-  .filtro[aria-pressed='true'] { background: var(--grafite); color: #FFFFFF; border-color: var(--grafite); }
-  .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+  .sumario li:last-child a { border-bottom: 0; }
+  .sumario a:hover { background: var(--offwhite); padding-left: 16px; color: var(--grafite); }
+  .sumario-num { font-family: var(--fonte-mono); font-size: 13px; color: var(--laranja-texto); }
+  .sumario-nome { flex: 1; font-weight: 600; }
+  .sumario-qtd { font-size: 14px; color: var(--cinza); }
+  .sumario-lab a { background: var(--grafite); color: #FFFFFF; margin-top: 8px; border: 0; }
+  .sumario-lab a:hover { background: var(--laranja); color: var(--grafite); }
+  .sumario-lab .sumario-num, .sumario-lab .sumario-qtd { color: inherit; opacity: 0.8; }
+
+  /* ---------- A pilha ---------- */
+  .pilha { padding-bottom: 120px; }
+  .ancora { display: block; scroll-margin-top: 16px; }
+  .folha {
+    position: sticky; /* gruda na tela; o "top" de cada folha é calculado pelo script */
+    top: 16px;
+    margin-bottom: 48px;
+    min-height: min(560px, 78vh);
+    border-radius: 28px;
+    padding: clamp(20px, 5vw, 56px);
+    overflow: hidden;
+    box-shadow: 0 -10px 40px rgba(39, 39, 39, 0.12);
+    display: flex; flex-direction: column; gap: 32px;
+    transform-origin: 50% 0;
+    transform: scale(calc(1 - var(--cobertura, 0) * 0.05));
+    filter: brightness(calc(1 - var(--cobertura, 0) * 0.25));
+    will-change: transform;
+  }
+  .folha:last-child { margin-bottom: 0; }
+
+  /* Cores das folhas (escolhidas no painel) */
+  .cor-grafite { background: var(--grafite); color: #FFFFFF; }
+  .cor-laranja { background: var(--laranja); color: var(--grafite); }
+  .cor-areia { background: var(--areia); color: var(--grafite); }
+  .cor-lab {
+    background-color: var(--grafite); color: #FFFFFF;
+    background-image: linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  /* Número gigante vazado no canto: a "numeração da página" */
+  .folha-num {
+    position: absolute; top: -0.12em; right: 0.08em; pointer-events: none;
+    font-family: var(--fonte-titulo); font-weight: 800; font-size: clamp(140px, 22vw, 280px); line-height: 1;
+    color: transparent; -webkit-text-stroke: 2px currentColor; opacity: 0.14;
+  }
+  .cor-grafite .folha-num, .cor-lab .folha-num { -webkit-text-stroke-color: var(--laranja); opacity: 0.35; }
+
+  .folha-topo { position: relative; display: flex; flex-direction: column; gap: 12px; max-width: 760px; }
+  .folha-rotulo { margin: 0; font-family: var(--fonte-mono); font-size: 13px; letter-spacing: 0.12em; }
+  .cor-grafite .folha-rotulo { color: var(--laranja); }
+  .cor-laranja .folha-rotulo, .cor-areia .folha-rotulo { color: var(--grafite); opacity: 0.75; }
+  .folha h2 { margin: 0; font-weight: 800; font-size: clamp(32px, 5vw, 52px); letter-spacing: -0.02em; }
+  .folha-descricao { margin: 0; font-size: 19px; white-space: pre-line; opacity: 0.85; }
+  .folha-vazia { margin: 0; position: relative; font-size: 18px; padding: 28px; border: 2px dashed currentColor; border-radius: 16px; opacity: 0.6; }
+
+  .grade { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 24px; }
+
+  @media (max-width: 720px) {
+    .abertura { padding-top: 48px; padding-bottom: 40px; }
+    .folha { border-radius: 22px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .folha { transform: none; filter: none; }
+  }
 </style>

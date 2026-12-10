@@ -1,3 +1,0 @@
----
-nome: Ferramentas da qualidade
----

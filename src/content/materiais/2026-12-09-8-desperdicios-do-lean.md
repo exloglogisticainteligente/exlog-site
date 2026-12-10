@@ -11,7 +11,7 @@ descricao: >-
   Qual deles aparece na sua operação?
 arquivo: /materiais/8 Desperdícios do Lean na Logística — Apresentação EXLOG.pdf
 paginas: 12
-tema: Ferramentas da qualidade
+secao: src/content/secoes/ferramentas-da-qualidade.md
 tipo: Guia
 data: 2026-12-08
 corCapa: grafite

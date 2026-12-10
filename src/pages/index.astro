@@ -3,11 +3,14 @@ import Layout from '../layouts/Layout.astro';
 import CapaEbook from '../components/CapaEbook.astro';
 import CartaoMaterial from '../components/CartaoMaterial.astro';
 import { getCollection } from 'astro:content';
+import { carregarSecoes, acharSecao } from '../lib/secoes';
 
 // Materiais em PDF, do mais recente para o mais antigo (na mesma data, pela ordem da série)
 const materiais = (await getCollection('materiais')).sort(
   (a, b) => b.data.data.valueOf() - a.data.data.valueOf() || (a.data.parte ?? 0) - (b.data.parte ?? 0),
 );
+const secoes = await carregarSecoes();
+const nomeSecao = (ref: string) => acharSecao(secoes, ref)?.data.nome ?? 'Outros';
 const recentes = materiais.slice(0, 3); // carrossel do topo
 const vitrine = materiais.slice(0, 6); // grade de materiais
 
@@ -111,7 +114,7 @@ const numeros = [
                         </p>
                       </div>
                       <div class="slide-corpo">
-                        <p class="tag">{m.data.tema.toUpperCase()} · {m.data.tipo.toUpperCase()}</p>
+                        <p class="tag">{nomeSecao(m.data.secao).toUpperCase()} · {m.data.tipo.toUpperCase()}</p>
                         <h2>{m.data.titulo}</h2>
                         <p class="slide-texto">{m.data.descricao}</p>
                         <div class="slide-acoes">

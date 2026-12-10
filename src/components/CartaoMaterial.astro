@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { carregarSecoes, acharSecao } from '../lib/secoes';
 
 interface Props {
   item: CollectionEntry<'materiais'>;
@@ -7,7 +8,10 @@ interface Props {
 const { item } = Astro.props;
 const m = item.data;
 
-// Tabela de cores da capa (mesma ideia do CartaoConteudo)
+// Nome da seção para a etiqueta do cartão
+const secao = acharSecao(await carregarSecoes(), m.secao)?.data.nome ?? 'Outros';
+
+// Tabela de cores da capa
 const cores = {
   grafite: { fundo: 'var(--grafite)', numero: 'var(--laranja)', texto: '#FFFFFF' },
   laranja: { fundo: 'var(--laranja)', numero: 'var(--grafite)', texto: 'var(--grafite)' },
@@ -15,13 +19,13 @@ const cores = {
 };
 const cor = cores[m.corCapa];
 ---
-<article class="cartao" data-tema={m.tema}>
+<article class="cartao">
   <div class="capa" style={`background: ${cor.fundo}`}>
     <p class="capa-numero" style={`color: ${cor.numero}`}>{m.paginas}</p>
     <p class="capa-texto" style={`color: ${cor.texto}`}>{m.paginas === 1 ? 'página' : 'páginas'} · PDF</p>
   </div>
   <div class="corpo">
-    <p class="tag">{m.tema.toUpperCase()} · {m.tipo.toUpperCase()}</p>
+    <p class="tag">{secao.toUpperCase()} · {m.tipo.toUpperCase()}</p>
     {m.serie && <p class="serie">Série {m.serie}{m.parte && ` · parte ${m.parte}`}</p>}
     <h3>{m.titulo}</h3>
     <p class="texto">{m.descricao}</p>
@@ -35,17 +39,27 @@ const cor = cores[m.corCapa];
 </article>
 
 <style>
-  .cartao { background: #FFFFFF; border: 1px solid var(--borda); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+  .cartao {
+    background: #FFFFFF; border: 1px solid var(--borda); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+  }
+  /* Foco ao passar o mouse: o cartão sobe e ganha borda laranja */
+  .cartao:hover { transform: translateY(-6px); box-shadow: 0 22px 44px rgba(39, 39, 39, 0.16); border-color: var(--laranja); }
   .capa { height: 170px; padding: 26px; display: flex; align-items: flex-end; gap: 10px; }
-  .capa-numero { margin: 0; font-family: var(--fonte-titulo); font-weight: 800; font-size: 64px; line-height: 1; }
+  .capa-numero { margin: 0; font-family: var(--fonte-titulo); font-weight: 800; font-size: 64px; line-height: 1; transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: left bottom; }
+  .cartao:hover .capa-numero { transform: scale(1.1); }
   .capa-texto { margin: 0; padding-bottom: 8px; font-family: var(--fonte-mono); font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; }
   .corpo { padding: 24px; display: flex; flex-direction: column; gap: 10px; flex-grow: 1; }
+  .tag { margin: 0; font-family: var(--fonte-mono); font-size: 12px; letter-spacing: 0.1em; color: var(--laranja-texto); }
   .serie { margin: 0; font-size: 14px; font-weight: 600; color: var(--cinza); }
-  .corpo h3 { margin: 0; font-size: 21px; line-height: 1.25; }
+  .corpo h3 { margin: 0; font-size: 21px; line-height: 1.25; color: var(--grafite); }
   /* pre-line: respeita as quebras de linha que você digitar na descrição do painel */
   .texto { margin: 0; color: var(--cinza); font-size: 16px; flex-grow: 1; white-space: pre-line; }
   .acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
-  .acoes .botao { padding: 12px 20px; font-size: 15px; }
-  .acoes .botao-contorno { padding: 10px 18px; }
+  .acoes .botao { padding: 12px 20px; font-size: 15px; transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease; }
+  .acoes .botao:hover { transform: translateY(-2px); }
+  .acoes .botao-escuro:hover { background: var(--laranja); color: var(--grafite); }
+  .acoes .botao-contorno { padding: 10px 18px; color: var(--grafite); }
+  .acoes .botao-contorno:hover { background: var(--grafite); color: #FFFFFF; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>

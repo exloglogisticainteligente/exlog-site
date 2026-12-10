@@ -1,0 +1,626 @@
+---
+// Laboratório EXLOG: minigames de cálculo logístico (desafio com pontos + simulador livre).
+// A lista abaixo monta os botões de escolha; as contas de cada jogo ficam no <script> mais abaixo.
+const jogos = [
+  {
+    id: 'inventario', nome: 'Inventário', texto: 'Pessoas, itens e prazo: qual produtividade bate a meta?',
+    icone: ['M9 3h6v4H9z', 'M7 5H5v16h14V5h-2', 'M9 13l2 2 4-4'],
+  },
+  {
+    id: 'auditoria', nome: 'Auditoria', texto: 'Amostra e divergências: a acuracidade passa na meta?',
+    icone: ['M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14', 'M20 20l-4-4', 'M8 11l2 2 4-4'],
+  },
+  {
+    id: 'movimentacao', nome: 'Movimentação de estoque', texto: 'Entradas, saídas e demanda: saldo, cobertura e reposição.',
+    icone: ['M4 8h13', 'M13 4l4 4-4 4', 'M20 16H7', 'M11 12l-4 4 4 4'],
+  },
+  {
+    id: 'picking', nome: 'Picking e expedição', texto: 'Pedidos, linhas e corte: quantas pessoas fecham no horário?',
+    icone: ['M3 7l9-4 9 4-9 4z', 'M3 7v10l9 4 9-4V7', 'M12 11v10'],
+  },
+];
+---
+<div class="lab" data-lab>
+  <div class="lab-topo">
+    <div>
+      <p class="sobretitulo laranja">LABORATÓRIO EXLOG · MINIGAMES</p>
+      <h2 id="titulo-lab">Treine a conta antes da operação</h2>
+      <p class="lab-sub">
+        Escolha um jogo. No <strong>Desafio</strong>, a gente sorteia um cenário e você calcula; no{' '}
+        <strong>Simulador</strong>, você mexe nos números e vê o resultado na hora.
+      </p>
+    </div>
+    <dl class="placar" aria-label="Seu placar">
+      <div><dt>Pontos</dt><dd data-pontos>0</dd></div>
+      <div><dt>Sequência</dt><dd data-sequencia>0</dd></div>
+      <div><dt>Recorde</dt><dd data-recorde>0</dd></div>
+    </dl>
+  </div>
+
+  <div class="jogos" role="group" aria-label="Escolha o minigame">
+    {jogos.map((j, i) => (
+      <button type="button" class="jogo" data-jogo={j.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          {j.icone.map((d) => <path d={d} />)}
+        </svg>
+        <span class="jogo-nome">{j.nome}</span>
+        <span class="jogo-texto">{j.texto}</span>
+      </button>
+    ))}
+  </div>
+
+  <div class="modos" role="group" aria-label="Modo de jogo">
+    <button type="button" class="modo" data-modo="desafio" aria-pressed="true">Desafio</button>
+    <button type="button" class="modo" data-modo="simulador" aria-pressed="false">Simulador</button>
+  </div>
+
+  <div class="mesa">
+    <div data-area="desafio"></div>
+    <div data-area="simulador" hidden></div>
+    <noscript><p>Os minigames precisam do JavaScript ativado no navegador.</p></noscript>
+  </div>
+</div>
+
+<script>
+  // ===================== Ferramentas =====================
+  type Campo = { id: string; rotulo: string; unidade: string; min: number; max: number; passo: number; valor: number };
+  type Resultado = { rotulo: string; valor: number; unidade: string; casas: number; destaque?: boolean };
+  type Calculo = { resultados: Resultado[]; status?: { ok: boolean; texto: string } };
+  type Desafio = {
+    cenario: string; pergunta: string; resposta: number; unidade: string;
+    casas: number; tolerancia: number; dica: string; passos: string[];
+  };
+  type Jogo = { campos: Campo[]; calcular: (v: Record<string, number>) => Calculo; desafios: Array<() => Desafio> };
+
+  // Número aleatório entre min e max, de "passo" em "passo"
+  const sortear = (min: number, max: number, passo = 1) => min + Math.floor(Math.random() * ((max - min) / passo + 1)) * passo;
+  const escolher = <T,>(lista: T[]) => lista[Math.floor(Math.random() * lista.length)];
+  // Formata no padrão brasileiro: 12.000 / 98,5
+  const fmt = (n: number, casas = 0) =>
+    new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: casas }).format(n);
+  const n = (valor: number, casas = 0) => `<strong>${fmt(valor, casas)}</strong>`;
+
+  // Lê o que a pessoa digitou: aceita "1.200", "98,5" e "98.5"
+  const lerNumero = (texto: string) => {
+    let s = texto.trim().replace(/\s/g, '');
+    if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+    else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+    return Number(s);
+  };
+
+  const INTEIRO = 'Responda com número inteiro.';
+  const PRA_CIMA = 'Número inteiro: arredonde para cima (meia pessoa não existe).';
+
+  // ===================== Os jogos =====================
+  const JOGOS: Record<string, Jogo> = {
+    // ---------- INVENTÁRIO ----------
+    inventario: {
+      campos: [
+        { id: 'pessoas', rotulo: 'Pessoas contando', unidade: 'pessoas', min: 1, max: 50, passo: 1, valor: 4 },
+        { id: 'itens', rotulo: 'Itens a contar', unidade: 'itens', min: 100, max: 200000, passo: 100, valor: 12000 },
+        { id: 'dias', rotulo: 'Prazo', unidade: 'dias', min: 1, max: 30, passo: 1, valor: 3 },
+        { id: 'horas', rotulo: 'Horas de contagem por dia', unidade: 'h', min: 1, max: 12, passo: 0.5, valor: 8 },
+      ],
+      calcular: ({ pessoas, itens, dias, horas }) => {
+        const porDia = itens / dias;
+        const porPessoaDia = porDia / pessoas;
+        return {
+          resultados: [
+            { rotulo: 'Contagem por dia (equipe)', valor: porDia, unidade: 'itens/dia', casas: 0 },
+            { rotulo: 'Por pessoa, por dia', valor: porPessoaDia, unidade: 'itens', casas: 0 },
+            { rotulo: 'Por pessoa, por hora', valor: porPessoaDia / horas, unidade: 'itens/h', casas: 1, destaque: true },
+          ],
+        };
+      },
+      desafios: [
+        () => {
+          const p = sortear(3, 12), d = sortear(2, 5), h = escolher([6, 7, 8]), r = sortear(40, 150, 5);
+          const itens = p * d * h * r;
+          return {
+            cenario: `O inventário geral do CD tem ${n(itens)} itens. Você tem ${n(p)} conferentes, ${n(d)} dias de prazo e ${n(h)} horas de contagem por dia.`,
+            pergunta: 'Quantos itens cada pessoa precisa contar por hora?',
+            resposta: r, unidade: 'itens/h', casas: 0, tolerancia: 0.5, dica: INTEIRO,
+            passos: [
+              `Itens por dia: ${fmt(itens)} ÷ ${d} dias = ${fmt(itens / d)}`,
+              `Por pessoa no dia: ${fmt(itens / d)} ÷ ${p} pessoas = ${fmt(itens / d / p)}`,
+              `Por hora: ${fmt(itens / d / p)} ÷ ${h} h = <strong>${fmt(r)} itens/h</strong>`,
+            ],
+          };
+        },
+        () => {
+          const r = sortear(60, 120, 10), d = sortear(2, 4), h = escolher([6, 8]), itens = sortear(8000, 60000, 500);
+          const capacidade = r * h * d;
+          const resp = Math.ceil(itens / capacidade);
+          return {
+            cenario: `Cada conferente conta ${n(r)} itens por hora. O inventário tem ${n(itens)} itens, prazo de ${n(d)} dias, com ${n(h)} horas de contagem por dia.`,
+            pergunta: 'Quantas pessoas, no mínimo, você precisa escalar?',
+            resposta: resp, unidade: 'pessoas', casas: 0, tolerancia: 0, dica: PRA_CIMA,
+            passos: [
+              `Uma pessoa no período conta: ${r} × ${h} h × ${d} dias = ${fmt(capacidade)} itens`,
+              `${fmt(itens)} ÷ ${fmt(capacidade)} = ${fmt(itens / capacidade, 2)} pessoas`,
+              `Arredondando para cima: <strong>${resp} pessoas</strong>`,
+            ],
+          };
+        },
+        () => {
+          const p = sortear(3, 10), r = sortear(50, 120, 10), h = escolher([6, 8]), itens = sortear(10000, 80000, 1000);
+          const porDia = p * r * h;
+          const resp = Math.ceil(itens / porDia);
+          return {
+            cenario: `São ${n(itens)} itens para contar com ${n(p)} pessoas, cada uma contando ${n(r)} itens/h, em turnos de ${n(h)} horas de contagem.`,
+            pergunta: 'Quantos dias o inventário vai levar?',
+            resposta: resp, unidade: 'dias', casas: 0, tolerancia: 0, dica: 'Número inteiro: arredonde para cima (um dia começado conta).',
+            passos: [
+              `Equipe por dia: ${p} × ${r} × ${h} h = ${fmt(porDia)} itens`,
+              `${fmt(itens)} ÷ ${fmt(porDia)} = ${fmt(itens / porDia, 2)} dias`,
+              `Arredondando para cima: <strong>${resp} dias</strong>`,
+            ],
+          };
+        },
+      ],
+    },
+
+    // ---------- AUDITORIA ----------
+    auditoria: {
+      campos: [
+        { id: 'auditadas', rotulo: 'Posições auditadas', unidade: 'posições', min: 10, max: 5000, passo: 10, valor: 400 },
+        { id: 'divergencias', rotulo: 'Posições com divergência', unidade: 'posições', min: 0, max: 500, passo: 1, valor: 6 },
+        { id: 'meta', rotulo: 'Meta de acuracidade', unidade: '%', min: 90, max: 100, passo: 0.1, valor: 98.5 },
+      ],
+      calcular: ({ auditadas, divergencias, meta }) => {
+        const div = Math.min(divergencias, auditadas);
+        const acur = ((auditadas - div) / auditadas) * 100;
+        const permitidas = Math.floor(auditadas * (1 - meta / 100) + 1e-9);
+        const falta = Math.max(0, div - permitidas);
+        return {
+          resultados: [
+            { rotulo: 'Acuracidade', valor: acur, unidade: '%', casas: 2, destaque: true },
+            { rotulo: 'Divergências permitidas na meta', valor: permitidas, unidade: 'posições', casas: 0 },
+            { rotulo: 'Correções para bater a meta', valor: falta, unidade: 'posições', casas: 0 },
+          ],
+          status: acur + 1e-9 >= meta
+            ? { ok: true, texto: `Dentro da meta de ${fmt(meta, 1)}%.` }
+            : { ok: false, texto: `Abaixo da meta de ${fmt(meta, 1)}%: corrija ${falta} posição(ões).` },
+        };
+      },
+      desafios: [
+        () => {
+          const a = escolher([200, 250, 400, 500, 800, 1000, 1200]), e = sortear(1, Math.round(a * 0.06));
+          const acur = ((a - e) / a) * 100;
+          return {
+            cenario: `Na auditoria cíclica da semana você conferiu ${n(a)} posições e encontrou ${n(e)} com divergência de saldo.`,
+            pergunta: 'Qual a acuracidade do estoque auditado?',
+            resposta: acur, unidade: '%', casas: 1, tolerancia: 0.06, dica: 'Use uma casa decimal, ex.: 98,5.',
+            passos: [
+              `Posições corretas: ${a} − ${e} = ${a - e}`,
+              `Acuracidade: ${a - e} ÷ ${a} × 100 = <strong>${fmt(acur, 2)}%</strong>`,
+            ],
+          };
+        },
+        () => {
+          const a = escolher([200, 300, 400, 500, 600, 800, 1000]), meta = escolher([95, 97, 98, 98.5, 99, 99.5]);
+          const resp = Math.floor(a * (1 - meta / 100) + 1e-9);
+          return {
+            cenario: `A meta de acuracidade do CD é ${n(meta, 1)}%. A auditoria deste mês vai conferir ${n(a)} posições.`,
+            pergunta: 'Quantas posições com divergência, no máximo, ainda batem a meta?',
+            resposta: resp, unidade: 'posições', casas: 0, tolerancia: 0, dica: 'Número inteiro: arredonde para baixo.',
+            passos: [
+              `Margem de erro: 100% − ${fmt(meta, 1)}% = ${fmt(100 - meta, 1)}%`,
+              `${a} × ${fmt(100 - meta, 1)}% = ${fmt(a * (1 - meta / 100), 2)}`,
+              `Arredondando para baixo: <strong>${resp} posições</strong>`,
+            ],
+          };
+        },
+        () => {
+          const a = escolher([400, 500, 800, 1000]), meta = escolher([98, 98.5, 99]);
+          const permitidas = Math.floor(a * (1 - meta / 100) + 1e-9);
+          const e = permitidas + sortear(1, 8);
+          return {
+            cenario: `Você auditou ${n(a)} posições e achou ${n(e)} divergências. A meta é ${n(meta, 1)}% de acuracidade.`,
+            pergunta: 'Quantas posições precisam ser corrigidas para bater a meta?',
+            resposta: e - permitidas, unidade: 'posições', casas: 0, tolerancia: 0, dica: INTEIRO,
+            passos: [
+              `Divergências permitidas: ${a} × ${fmt(100 - meta, 1)}% = ${fmt(a * (1 - meta / 100), 2)} → ${permitidas}`,
+              `Correções: ${e} − ${permitidas} = <strong>${e - permitidas} posições</strong>`,
+            ],
+          };
+        },
+      ],
+    },
+
+    // ---------- MOVIMENTAÇÃO DE ESTOQUE ----------
+    movimentacao: {
+      campos: [
+        { id: 'inicial', rotulo: 'Estoque inicial', unidade: 'un', min: 0, max: 50000, passo: 10, valor: 1200 },
+        { id: 'entradas', rotulo: 'Entradas no período', unidade: 'un', min: 0, max: 50000, passo: 10, valor: 600 },
+        { id: 'saidas', rotulo: 'Saídas no período', unidade: 'un', min: 0, max: 50000, passo: 10, valor: 900 },
+        { id: 'demanda', rotulo: 'Demanda média diária', unidade: 'un/dia', min: 1, max: 5000, passo: 1, valor: 75 },
+        { id: 'leadtime', rotulo: 'Lead time do fornecedor', unidade: 'dias', min: 1, max: 60, passo: 1, valor: 7 },
+        { id: 'seguranca', rotulo: 'Estoque de segurança', unidade: 'un', min: 0, max: 10000, passo: 10, valor: 150 },
+      ],
+      calcular: ({ inicial, entradas, saidas, demanda, leadtime, seguranca }) => {
+        const saldo = inicial + entradas - saidas;
+        const pr = demanda * leadtime + seguranca;
+        return {
+          resultados: [
+            { rotulo: 'Saldo final', valor: saldo, unidade: 'un', casas: 0, destaque: true },
+            { rotulo: 'Cobertura', valor: Math.max(0, saldo) / demanda, unidade: 'dias', casas: 1 },
+            { rotulo: 'Ponto de reposição', valor: pr, unidade: 'un', casas: 0 },
+          ],
+          status: saldo <= pr
+            ? { ok: false, texto: 'Saldo no ponto de reposição ou abaixo: hora de fazer o pedido.' }
+            : { ok: true, texto: `Saldo acima do ponto de reposição (sobram ${fmt(saldo - pr)} un).` },
+        };
+      },
+      desafios: [
+        () => {
+          const i = sortear(500, 5000, 50), e = sortear(200, 3000, 50), s = sortear(200, i + e - 50, 50);
+          const saldo = i + e - s;
+          return {
+            cenario: `O SKU começou o mês com ${n(i)} unidades. Entraram ${n(e)} pelo recebimento e saíram ${n(s)} em pedidos.`,
+            pergunta: 'Qual o saldo final do SKU?',
+            resposta: saldo, unidade: 'un', casas: 0, tolerancia: 0, dica: INTEIRO,
+            passos: [`Saldo = inicial + entradas − saídas`, `${fmt(i)} + ${fmt(e)} − ${fmt(s)} = <strong>${fmt(saldo)} un</strong>`],
+          };
+        },
+        () => {
+          const d = sortear(20, 300, 5), saldo = sortear(300, 6000, 10);
+          const cob = saldo / d;
+          return {
+            cenario: `Você tem ${n(saldo)} unidades em estoque e a demanda média é de ${n(d)} unidades por dia.`,
+            pergunta: 'Para quantos dias de venda esse estoque dá (cobertura)?',
+            resposta: cob, unidade: 'dias', casas: 1, tolerancia: 0.06, dica: 'Use uma casa decimal, ex.: 12,5.',
+            passos: [`Cobertura = saldo ÷ demanda diária`, `${fmt(saldo)} ÷ ${fmt(d)} = <strong>${fmt(cob, 2)} dias</strong>`],
+          };
+        },
+        () => {
+          const d = sortear(20, 400, 5), l = sortear(3, 20), es = sortear(50, 2000, 50);
+          const pr = d * l + es;
+          return {
+            cenario: `A demanda média é de ${n(d)} un/dia, o fornecedor entrega em ${n(l)} dias (lead time) e a política pede ${n(es)} un de estoque de segurança.`,
+            pergunta: 'Qual é o ponto de reposição?',
+            resposta: pr, unidade: 'un', casas: 0, tolerancia: 0, dica: INTEIRO,
+            passos: [
+              `Consumo durante o lead time: ${fmt(d)} × ${l} dias = ${fmt(d * l)}`,
+              `Mais o estoque de segurança: ${fmt(d * l)} + ${fmt(es)} = <strong>${fmt(pr)} un</strong>`,
+            ],
+          };
+        },
+      ],
+    },
+
+    // ---------- PICKING E EXPEDIÇÃO ----------
+    picking: {
+      campos: [
+        { id: 'pedidos', rotulo: 'Pedidos para separar', unidade: 'pedidos', min: 1, max: 10000, passo: 1, valor: 480 },
+        { id: 'linhas', rotulo: 'Linhas por pedido (média)', unidade: 'linhas', min: 1, max: 50, passo: 0.5, valor: 3.5 },
+        { id: 'produtividade', rotulo: 'Produtividade do separador', unidade: 'linhas/h', min: 10, max: 400, passo: 5, valor: 120 },
+        { id: 'horas', rotulo: 'Horas até o corte da expedição', unidade: 'h', min: 0.5, max: 12, passo: 0.5, valor: 4 },
+      ],
+      calcular: ({ pedidos, linhas, produtividade, horas }) => {
+        const total = pedidos * linhas;
+        const hh = total / produtividade;
+        return {
+          resultados: [
+            { rotulo: 'Total de linhas', valor: total, unidade: 'linhas', casas: 1 },
+            { rotulo: 'Horas de trabalho (homem-hora)', valor: hh, unidade: 'h', casas: 1 },
+            { rotulo: 'Separadores necessários', valor: Math.ceil(hh / horas - 1e-9), unidade: 'pessoas', casas: 0, destaque: true },
+          ],
+        };
+      },
+      desafios: [
+        () => {
+          const p = sortear(200, 2000, 10), l = escolher([2, 2.5, 3, 3.5, 4, 5]), r = sortear(80, 200, 10), h = escolher([2, 3, 4, 5, 6]);
+          const total = p * l, hh = total / r, resp = Math.ceil(hh / h - 1e-9);
+          return {
+            cenario: `Entraram ${n(p)} pedidos com média de ${n(l, 1)} linhas cada. Um separador faz ${n(r)} linhas por hora e o caminhão sai em ${n(h)} horas.`,
+            pergunta: 'Quantos separadores você precisa para fechar antes do corte?',
+            resposta: resp, unidade: 'pessoas', casas: 0, tolerancia: 0, dica: PRA_CIMA,
+            passos: [
+              `Total de linhas: ${fmt(p)} × ${fmt(l, 1)} = ${fmt(total, 1)}`,
+              `Horas de trabalho: ${fmt(total, 1)} ÷ ${r} = ${fmt(hh, 2)} h`,
+              `Pessoas: ${fmt(hh, 2)} ÷ ${h} h = ${fmt(hh / h, 2)} → <strong>${resp} separadores</strong>`,
+            ],
+          };
+        },
+        () => {
+          const p = sortear(100, 3000, 10), l = escolher([1.5, 2, 2.5, 3, 4, 6]);
+          return {
+            cenario: `A onda da manhã tem ${n(p)} pedidos, com média de ${n(l, 1)} linhas por pedido.`,
+            pergunta: 'Quantas linhas precisam ser separadas no total?',
+            resposta: p * l, unidade: 'linhas', casas: 0, tolerancia: 0.5, dica: INTEIRO,
+            passos: [`Total = pedidos × linhas por pedido`, `${fmt(p)} × ${fmt(l, 1)} = <strong>${fmt(p * l, 1)} linhas</strong>`],
+          };
+        },
+        () => {
+          const p = sortear(300, 1500, 10), l = escolher([2, 3, 4]), r = sortear(80, 160, 10), x = sortear(3, 12);
+          const t = (p * l) / (r * x);
+          return {
+            cenario: `São ${n(p)} pedidos de ${n(l)} linhas. Você tem ${n(x)} separadores, cada um fazendo ${n(r)} linhas por hora.`,
+            pergunta: 'Em quantas horas a equipe termina a separação?',
+            resposta: t, unidade: 'h', casas: 1, tolerancia: 0.06, dica: 'Use uma casa decimal, ex.: 3,5.',
+            passos: [
+              `Total de linhas: ${fmt(p)} × ${l} = ${fmt(p * l)}`,
+              `Capacidade da equipe: ${x} × ${r} = ${fmt(x * r)} linhas/h`,
+              `Tempo: ${fmt(p * l)} ÷ ${fmt(x * r)} = <strong>${fmt(t, 2)} h</strong>`,
+            ],
+          };
+        },
+      ],
+    },
+  };
+
+  // ===================== Tela =====================
+  const lab = document.querySelector<HTMLElement>('[data-lab]');
+  if (lab) {
+    const areaDesafio = lab.querySelector<HTMLElement>('[data-area="desafio"]')!;
+    const areaSimulador = lab.querySelector<HTMLElement>('[data-area="simulador"]')!;
+    const elPontos = lab.querySelector<HTMLElement>('[data-pontos]')!;
+    const elSequencia = lab.querySelector<HTMLElement>('[data-sequencia]')!;
+    const elRecorde = lab.querySelector<HTMLElement>('[data-recorde]')!;
+
+    let jogoAtual = 'inventario';
+    let ultimoDesafio = -1;
+    let pontos = 0;
+    let sequencia = 0;
+    let recorde = Number(localStorage.getItem('exlog-lab-recorde') ?? 0);
+
+    // Atualiza o placar com um "pulo" no número que mudou
+    const atualizarPlacar = () => {
+      [
+        [elPontos, pontos],
+        [elSequencia, sequencia],
+        [elRecorde, recorde],
+      ].forEach(([el, valor]) => {
+        const alvo = el as HTMLElement;
+        if (alvo.textContent !== String(valor)) {
+          alvo.textContent = String(valor);
+          alvo.classList.remove('pulo');
+          void alvo.offsetWidth;
+          alvo.classList.add('pulo');
+        }
+      });
+    };
+
+    // ----- Modo desafio -----
+    const novoDesafio = () => {
+      const jogo = JOGOS[jogoAtual];
+      let indice = Math.floor(Math.random() * jogo.desafios.length);
+      if (jogo.desafios.length > 1 && indice === ultimoDesafio) indice = (indice + 1) % jogo.desafios.length;
+      ultimoDesafio = indice;
+      const d = jogo.desafios[indice]();
+
+      areaDesafio.innerHTML = `
+        <form class="desafio" novalidate>
+          <p class="cenario">${d.cenario}</p>
+          <label class="pergunta" for="lab-resposta">${d.pergunta}</label>
+          <div class="resposta-linha">
+            <div class="campo-resposta">
+              <input id="lab-resposta" type="text" inputmode="decimal" autocomplete="off" placeholder="Sua resposta" />
+              <span class="unidade">${d.unidade}</span>
+            </div>
+            <button type="submit" class="acao acao-laranja">Conferir</button>
+          </div>
+          <p class="dica">${d.dica}</p>
+          <div class="retorno" aria-live="polite"></div>
+          <div class="resolucao" hidden>
+            <p class="resolucao-titulo">Resolução passo a passo</p>
+            <ol>${d.passos.map((p) => `<li>${p}</li>`).join('')}</ol>
+          </div>
+          <div class="desafio-rodape">
+            <button type="button" class="acao acao-texto" data-ver>Ver resolução</button>
+            <button type="button" class="acao acao-contorno" data-novo>Novo desafio →</button>
+          </div>
+        </form>`;
+
+      const form = areaDesafio.querySelector('form')!;
+      const input = form.querySelector('input')!;
+      const retorno = form.querySelector<HTMLElement>('.retorno')!;
+      const resolucao = form.querySelector<HTMLElement>('.resolucao')!;
+      let respondido = false;
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (respondido) return novoDesafio();
+        const valor = lerNumero(input.value);
+        if (input.value.trim() === '' || Number.isNaN(valor)) {
+          retorno.className = 'retorno aviso';
+          retorno.textContent = 'Digite um número para conferir.';
+          input.focus();
+          return;
+        }
+        respondido = true;
+        const certo = Math.abs(valor - d.resposta) <= d.tolerancia + 1e-9;
+        if (certo) {
+          sequencia += 1;
+          pontos += 10 + (sequencia >= 3 ? 5 : 0);
+          recorde = Math.max(recorde, sequencia);
+          localStorage.setItem('exlog-lab-recorde', String(recorde));
+          retorno.className = 'retorno certo';
+          retorno.innerHTML = `<strong>Acertou!</strong> +${sequencia >= 3 ? '15' : '10'} pontos${sequencia >= 3 ? ' (bônus de sequência)' : ''}.`;
+        } else {
+          sequencia = 0;
+          retorno.className = 'retorno errado';
+          retorno.innerHTML = `<strong>Quase.</strong> A resposta é ${fmt(d.resposta, d.casas)} ${d.unidade}. Veja a conta abaixo.`;
+        }
+        atualizarPlacar();
+        resolucao.hidden = false;
+        input.disabled = true;
+        form.querySelector<HTMLButtonElement>('button[type="submit"]')!.textContent = 'Próximo →';
+      });
+
+      form.querySelector('[data-ver]')!.addEventListener('click', () => {
+        resolucao.hidden = !resolucao.hidden;
+      });
+      form.querySelector('[data-novo]')!.addEventListener('click', novoDesafio);
+    };
+
+    // ----- Modo simulador -----
+    const montarSimulador = () => {
+      const jogo = JOGOS[jogoAtual];
+      const valores: Record<string, number> = {};
+      jogo.campos.forEach((c) => (valores[c.id] = c.valor));
+
+      areaSimulador.innerHTML = `
+        <div class="simulador">
+          <div class="sim-campos">
+            ${jogo.campos.map((c) => `
+              <div class="sim-campo">
+                <label for="sim-${c.id}">${c.rotulo} <span>(${c.unidade})</span></label>
+                <div class="sim-entrada">
+                  <input type="range" min="${c.min}" max="${c.max}" step="${c.passo}" value="${c.valor}" data-faixa="${c.id}" aria-label="${c.rotulo}, controle deslizante" />
+                  <input type="number" id="sim-${c.id}" min="${c.min}" max="${c.max}" step="${c.passo}" value="${c.valor}" data-numero="${c.id}" />
+                </div>
+              </div>`).join('')}
+          </div>
+          <div class="sim-resultados" aria-live="polite"></div>
+        </div>`;
+
+      const resultados = areaSimulador.querySelector<HTMLElement>('.sim-resultados')!;
+      const desenhar = () => {
+        const { resultados: lista, status } = jogo.calcular(valores);
+        resultados.innerHTML = `
+          ${lista.map((r) => `
+            <div class="sim-resultado${r.destaque ? ' destaque' : ''}">
+              <p class="sim-rotulo">${r.rotulo}</p>
+              <p class="sim-valor">${Number.isFinite(r.valor) ? fmt(r.valor, r.casas) : '—'} <span>${r.unidade}</span></p>
+            </div>`).join('')}
+          ${status ? `<p class="sim-status ${status.ok ? 'ok' : 'alerta'}">${status.texto}</p>` : ''}`;
+      };
+
+      areaSimulador.querySelectorAll<HTMLInputElement>('input').forEach((campo) => {
+        campo.addEventListener('input', () => {
+          const id = campo.dataset.faixa ?? campo.dataset.numero!;
+          const valor = Number(campo.value);
+          if (Number.isNaN(valor) || campo.value === '') return;
+          valores[id] = valor;
+          // Mantém a barrinha e a caixa de número sincronizadas
+          areaSimulador.querySelectorAll<HTMLInputElement>(`[data-faixa="${id}"], [data-numero="${id}"]`).forEach((outro) => {
+            if (outro !== campo) outro.value = String(valor);
+          });
+          desenhar();
+        });
+      });
+      desenhar();
+    };
+
+    // ----- Troca de jogo e de modo -----
+    lab.querySelectorAll<HTMLButtonElement>('[data-jogo]').forEach((botao) => {
+      botao.addEventListener('click', () => {
+        jogoAtual = botao.dataset.jogo!;
+        ultimoDesafio = -1;
+        lab.querySelectorAll('[data-jogo]').forEach((b) => b.setAttribute('aria-pressed', String(b === botao)));
+        novoDesafio();
+        montarSimulador();
+      });
+    });
+    lab.querySelectorAll<HTMLButtonElement>('[data-modo]').forEach((botao) => {
+      botao.addEventListener('click', () => {
+        const modo = botao.dataset.modo;
+        lab.querySelectorAll('[data-modo]').forEach((b) => b.setAttribute('aria-pressed', String(b === botao)));
+        areaDesafio.hidden = modo !== 'desafio';
+        areaSimulador.hidden = modo !== 'simulador';
+      });
+    });
+
+    atualizarPlacar();
+    novoDesafio();
+    montarSimulador();
+  }
+</script>
+
+<style>
+  .lab { display: flex; flex-direction: column; gap: 28px; }
+  .lab-topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px; }
+  .lab-topo > div { flex: 1 1 420px; display: flex; flex-direction: column; gap: 12px; }
+  .lab h2 { margin: 0; font-weight: 800; font-size: clamp(30px, 4.5vw, 46px); color: #FFFFFF; letter-spacing: -0.02em; }
+  .lab-sub { margin: 0; color: #D6D3CC; max-width: 620px; }
+  .lab-sub strong { color: #FFFFFF; }
+
+  .placar { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
+  .placar div { flex: 1 1 84px; background: #333333; border: 1px solid #444444; border-radius: 14px; padding: 12px 16px; min-width: 0; }
+  .placar dt { font-family: var(--fonte-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #B9B5AD; }
+  .placar dd { margin: 0; font-family: var(--fonte-titulo); font-weight: 800; font-size: 30px; line-height: 1.1; color: var(--laranja); }
+  :global(.pulo) { animation: pulo 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @keyframes pulo { 40% { transform: scale(1.3); } }
+
+  /* Escolha do jogo */
+  .jogos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 12px; }
+  .jogo {
+    font: inherit; text-align: left; cursor: pointer; color: #FFFFFF;
+    background: #333333; border: 2px solid #444444; border-radius: 16px; padding: 18px;
+    display: flex; flex-direction: column; gap: 6px;
+    transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+  }
+  .jogo svg { color: var(--laranja); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .jogo:hover { transform: translateY(-4px); border-color: var(--laranja); }
+  .jogo:hover svg { transform: rotate(-8deg) scale(1.15); }
+  .jogo[aria-pressed='true'] { background: var(--laranja); border-color: var(--laranja); color: var(--grafite); }
+  .jogo[aria-pressed='true'] svg { color: var(--grafite); }
+  .jogo-nome { font-family: var(--fonte-titulo); font-weight: 700; font-size: 18px; }
+  .jogo-texto { font-size: 14px; line-height: 1.4; opacity: 0.85; }
+
+  /* Modo */
+  .modos { display: inline-flex; align-self: flex-start; background: #333333; border-radius: 999px; padding: 4px; }
+  .modo { font: inherit; font-weight: 600; font-size: 15px; border: 0; cursor: pointer; padding: 10px 22px; border-radius: 999px; background: transparent; color: #D6D3CC; transition: background 0.25s ease, color 0.25s ease; }
+  .modo[aria-pressed='true'] { background: #FFFFFF; color: var(--grafite); }
+
+  .jogo:focus-visible, .modo:focus-visible, .mesa :global(button:focus-visible), .mesa :global(input:focus-visible) { outline: 3px solid var(--laranja); outline-offset: 3px; }
+
+  /* Mesa de jogo (o conteúdo é criado pelo script, por isso :global) */
+  .mesa { background: #FFFFFF; color: var(--grafite); border-radius: 20px; padding: clamp(16px, 4vw, 40px); }
+  .mesa :global(.desafio) { display: flex; flex-direction: column; gap: 16px; animation: entrar 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @keyframes entrar { from { opacity: 0; transform: translateY(12px); } }
+  .mesa :global(.cenario) { margin: 0; font-size: clamp(18px, 2.2vw, 22px); line-height: 1.5; }
+  .mesa :global(.cenario strong) { color: #D24A12; font-family: var(--fonte-titulo); }
+  .mesa :global(.pergunta) { font-family: var(--fonte-titulo); font-weight: 700; font-size: 20px; }
+  .mesa :global(.resposta-linha) { display: flex; flex-wrap: wrap; gap: 12px; }
+  .mesa :global(.campo-resposta) { flex: 1 1 200px; display: flex; align-items: center; border: 2px solid var(--borda); border-radius: 10px; padding-right: 14px; background: var(--offwhite); transition: border-color 0.2s ease; }
+  .mesa :global(.campo-resposta:focus-within) { border-color: var(--laranja); }
+  .mesa :global(.campo-resposta input) { flex: 1; min-width: 0; font: inherit; font-size: 22px; font-weight: 700; padding: 14px 16px; border: 0; background: transparent; color: var(--grafite); outline: none; }
+  .mesa :global(.unidade) { font-family: var(--fonte-mono); font-size: 14px; color: var(--cinza); }
+  .mesa :global(.dica) { margin: -6px 0 0; font-size: 14px; color: var(--cinza); }
+
+  .mesa :global(.acao) { font: inherit; font-weight: 700; cursor: pointer; border-radius: 10px; padding: 14px 24px; border: 2px solid transparent; transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease; }
+  .mesa :global(.acao:hover) { transform: translateY(-2px); }
+  .mesa :global(.acao-laranja) { background: var(--laranja); color: var(--grafite); }
+  .mesa :global(.acao-laranja:hover) { box-shadow: 0 10px 22px rgba(254, 97, 36, 0.35); }
+  .mesa :global(.acao-contorno) { background: transparent; border-color: var(--grafite); color: var(--grafite); }
+  .mesa :global(.acao-contorno:hover) { background: var(--grafite); color: #FFFFFF; }
+  .mesa :global(.acao-texto) { background: transparent; color: var(--laranja-texto); padding-left: 0; padding-right: 0; text-decoration: underline; }
+
+  .mesa :global(.retorno:empty) { display: none; }
+  .mesa :global(.retorno) { border-radius: 12px; padding: 14px 18px; font-size: 17px; animation: entrar 0.35s ease; }
+  .mesa :global(.retorno.certo) { background: #E7F4EA; color: #1E5E2E; }
+  .mesa :global(.retorno.errado) { background: #FDE9E1; color: #8A2E0B; }
+  .mesa :global(.retorno.aviso) { background: var(--areia); color: var(--grafite); }
+  .mesa :global(.resolucao) { background: var(--offwhite); border-left: 4px solid var(--laranja); border-radius: 8px; padding: 16px 20px; animation: entrar 0.35s ease; }
+  .mesa :global(.resolucao-titulo) { margin: 0 0 6px; font-family: var(--fonte-mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--laranja-texto); }
+  .mesa :global(.resolucao ol) { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+  .mesa :global(.desafio-rodape) { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--borda); padding-top: 16px; }
+
+  /* Simulador */
+  .mesa :global(.simulador) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 32px; animation: entrar 0.45s ease; }
+  .mesa :global(.sim-campos) { display: flex; flex-direction: column; gap: 18px; }
+  .mesa :global(.sim-campo label) { font-weight: 600; font-size: 15px; }
+  .mesa :global(.sim-campo label span) { font-weight: 400; color: var(--cinza); }
+  .mesa :global(.sim-entrada) { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+  .mesa :global(.sim-entrada input[type='range']) { flex: 1; accent-color: var(--laranja); }
+  .mesa :global(.sim-entrada input[type='number']) { width: 110px; font: inherit; font-weight: 600; padding: 8px 10px; border: 2px solid var(--borda); border-radius: 8px; }
+  .mesa :global(.sim-resultados) { display: flex; flex-direction: column; gap: 12px; }
+  .mesa :global(.sim-resultado) { background: var(--offwhite); border-radius: 14px; padding: 16px 20px; }
+  .mesa :global(.sim-resultado.destaque) { background: var(--grafite); color: #FFFFFF; }
+  .mesa :global(.sim-rotulo) { margin: 0; font-size: 14px; color: inherit; opacity: 0.8; }
+  .mesa :global(.sim-valor) { margin: 0; font-family: var(--fonte-titulo); font-weight: 800; font-size: 32px; line-height: 1.2; color: #D24A12; }
+  .mesa :global(.sim-resultado.destaque .sim-valor) { color: var(--laranja); font-size: 42px; }
+  .mesa :global(.sim-valor span) { font-family: var(--fonte-mono); font-size: 14px; font-weight: 500; color: var(--cinza); }
+  .mesa :global(.sim-resultado.destaque .sim-valor span) { color: #D6D3CC; }
+  .mesa :global(.sim-status) { margin: 0; border-radius: 12px; padding: 12px 16px; font-weight: 600; }
+  .mesa :global(.sim-status.ok) { background: #E7F4EA; color: #1E5E2E; }
+  .mesa :global(.sim-status.alerta) { background: #FDE9E1; color: #8A2E0B; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lab *, .mesa :global(*) { animation: none !important; transition-duration: 0.01ms !important; }
+  }
+</style>
