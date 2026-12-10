@@ -6,14 +6,15 @@ const formacao = [
   'Green Belt Lean Six Sigma', 'MASP', 'Power BI · Power Apps', 'SQL · Python · Databricks',
 ];
 
+// O campo "animacao" escolhe o desenho animado de cada serviço
 const servicos = [
-  { titulo: 'Mapeamento de processos',
+  { titulo: 'Mapeamento de processos', animacao: 'fluxo',
     texto: 'Desenho do fluxo como ele é hoje, identificação de gargalos e desperdícios e o fluxo proposto.',
     itens: ['Fluxogramas e procedimentos (POP)', 'Diagrama de Espaguete e Lean', 'Pontos de controle e responsáveis'] },
-  { titulo: 'Gestão e indicadores',
+  { titulo: 'Gestão e indicadores', animacao: 'indicador',
     texto: 'KPIs certos, metas claras e painéis que mostram onde agir, não só números bonitos.',
     itens: ['Definição de KPIs e metas', 'Dashboards em Power BI', 'Rotina de acompanhamento'] },
-  { titulo: 'Consultoria em operação',
+  { titulo: 'Consultoria em operação', animacao: 'operacao',
     texto: 'Diagnóstico da operação e plano de ação para estoque, armazenagem e expedição.',
     itens: ['Acuracidade e controle de estoque', 'Layout, endereçamento e picking', 'Apps simples para a rotina (Power Apps)'] },
 ];
@@ -25,31 +26,41 @@ const etapas = [
   { n: '04', nome: 'Acompanhamento', texto: 'Indicadores e ajustes' },
 ];
 
+// Cada case tem um "indicador" que define o gráfico animado do resultado
 const cases = [
   { escuro: true, tag: 'LEAN SIX SIGMA · PROJETO GREEN BELT', titulo: 'Redução de erros na separação de pedidos',
     desafio: 'divergências no picking, causadas pela mistura de SKUs no mesmo endereço e pela falta de dupla checagem.',
     solucao: 'validação sistêmica, auditorias de endereçamento e novos indicadores de qualidade.',
-    rotulo: 'Meta:', resultado: '−24,38% de erros (de 4.941 para 3.736 ocorrências até o fim de 2026)' },
+    rotulo: 'Meta', resultado: '−24,38% de erros (de 4.941 para 3.736 ocorrências até o fim de 2026)',
+    indicador: { tipo: 'antesDepois', antes: 4941, depois: 3736, variacao: 24.38 } },
   { escuro: false, tag: 'CONTROLE DE ESTOQUE · POWER APPS + POWER BI', titulo: 'Aplicativo de Controle de Bloqueios',
     desafio: 'posições bloqueadas no CD sem distribuição nem registro padronizado das auditorias.',
     solucao: 'app em Power Apps que distribui e registra as auditorias, alimentando um indicador em Power BI.',
-    rotulo: 'Meta da operação:', resultado: 'menos de 2.000 bloqueios por dia' },
+    rotulo: 'Meta da operação', resultado: 'menos de 2.000 bloqueios por dia',
+    indicador: { tipo: 'meta', valor: 2000, dias: [2900, 2750, 2600, 2380, 2150, 1960, 1840] } },
   { escuro: false, tag: 'PROCESSOS · FIRST, MIDDLE E LAST MILE', titulo: 'Mapeamento e redesenho de fluxos logísticos',
     desafio: 'gargalos e falta de padrão entre mini CDs e hubs.',
     solucao: 'mapeamento e redesenho dos fluxos, auditorias nas operações e treinamentos com Lean e PDCA.',
-    rotulo: 'Resultado:', resultado: 'fluxos padronizados em toda a empresa, com cada etapa conectada no sistema e na operação' },
+    rotulo: 'Resultado', resultado: 'fluxos padronizados em toda a empresa, com cada etapa conectada no sistema e na operação',
+    indicador: { tipo: 'fluxo', etapas: ['First mile', 'Middle mile', 'Last mile'] } },
   { escuro: true, tag: 'CAPACITAÇÃO · SITE DE TREINAMENTOS', titulo: 'Plataforma de treinamentos da operação',
     desafio: 'processos executados de formas diferentes por cada equipe.',
     solucao: 'site com materiais práticos e teóricos de Excel, PDCA, 5S e gestão, para padronizar e capacitar as equipes.',
-    rotulo: 'Resultado:', resultado: 'uma regional inteira treinada, mais de 90 pessoas em uma única call' },
-];
+    rotulo: 'Resultado', resultado: 'uma regional inteira treinada, mais de 90 pessoas em uma única call',
+    indicador: { tipo: 'pessoas', valor: 90 } },
+] as const;
+
+const fmt = (n: number) => n.toLocaleString('pt-BR');
 ---
 <Layout title="Consultoria" description="Ricardo Rodrigues: mapeamento de processos, gestão, indicadores e consultoria em operações logísticas.">
+  <!-- Liga as animações de entrada só quando o JavaScript existe (sem JS, tudo aparece normal) -->
+  <script is:inline>document.documentElement.classList.add('anima');</script>
+
   <main>
     <!-- QUEM SOU -->
     <section class="container quem-sou">
-      <img src="/img/ricardo.jpg" alt="Ricardo Rodrigues" class="foto" width="380" height="475" />
-      <div class="quem-texto">
+      <img src="/img/ricardo.jpg" alt="Ricardo Rodrigues" class="foto" width="380" height="475" data-revelar />
+      <div class="quem-texto" data-revelar style="--atraso: 120ms">
         <p class="sobretitulo">QUEM ESTÁ POR TRÁS DA EXLOG</p>
         <h1>Ricardo Rodrigues</h1>
         <p class="cargo">Planejamento logístico · Processos, estoque e indicadores</p>
@@ -71,20 +82,71 @@ const cases = [
     <!-- SERVIÇOS -->
     <section class="faixa-branca">
       <div class="container secao">
-        <p class="sobretitulo">COMO POSSO AJUDAR</p>
-        <h2>Da operação ao indicador, com o pé no chão do armazém</h2>
+        <p class="sobretitulo" data-revelar>COMO POSSO AJUDAR</p>
+        <h2 data-revelar>Da operação ao indicador, com o pé no chão do armazém</h2>
         <div class="grade-3">
-          {servicos.map((s) => (
-            <article class="servico">
+          {servicos.map((s, i) => (
+            <article class="servico" data-revelar style={`--atraso: ${i * 120}ms`}>
+              <div class="cena" aria-hidden="true">
+                {s.animacao === 'fluxo' && (
+                  // Fluxograma: as ligações se desenham e um ponto percorre o processo
+                  <svg viewBox="0 0 160 90" class="anim-fluxo">
+                    <rect x="6" y="35" width="32" height="20" rx="4" class="caixa" />
+                    <path d="M70 31 L84 45 L70 59 L56 45 Z" class="caixa" />
+                    <rect x="112" y="12" width="40" height="20" rx="4" class="caixa" />
+                    <rect x="112" y="58" width="40" height="20" rx="4" class="caixa destaque-caixa" />
+                    <path d="M38 45 H56" class="ligacao" pathLength="1" />
+                    <path d="M84 45 H98 V22 H112" class="ligacao" pathLength="1" style="--d: 0.3s" />
+                    <path d="M98 45 V68 H112" class="ligacao" pathLength="1" style="--d: 0.5s" />
+                    <circle r="3.5" class="pedido">
+                      <animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear" path="M22 45 H70 H98 V68 H132" />
+                    </circle>
+                  </svg>
+                )}
+                {s.animacao === 'indicador' && (
+                  // Painel: a linha do indicador se desenha até passar a meta (tracejada)
+                  <svg viewBox="0 0 160 90" class="anim-indicador">
+                    {[22, 42, 62].map((y) => <line x1="10" y1={y} x2="150" y2={y} class="grade-linha" />)}
+                    <line x1="10" y1="30" x2="150" y2="30" class="meta" />
+                    <text x="150" y="26" text-anchor="end" class="meta-texto">META</text>
+                    <line x1="10" y1="78" x2="150" y2="78" class="eixo" />
+                    <path d="M12 70 L36 62 L60 64 L84 50 L108 44 L132 34 L148 24" class="serie" pathLength="1" />
+                    <circle cx="148" cy="24" r="4" class="ponto-final" />
+                  </svg>
+                )}
+                {s.animacao === 'operacao' && (
+                  // Porta-palete: o leitor varre as posições; uma acusa divergência
+                  <svg viewBox="0 0 160 90" class="anim-operacao">
+                    {[0, 1, 2, 3, 4].map((c) =>
+                      [0, 1, 2].map((l) => (
+                        <rect
+                          x={12 + c * 28} y={10 + l * 24} width="24" height="18" rx="2"
+                          class:list={['posicao', { divergente: c === 3 && l === 1 }]}
+                          style={`--c: ${c}`}
+                        />
+                      )),
+                    )}
+                    <line x1="8" y1="82" x2="152" y2="82" class="eixo" />
+                    <line x1="0" y1="4" x2="0" y2="80" class="leitor" />
+                  </svg>
+                )}
+              </div>
               <h3>{s.titulo}</h3>
               <p>{s.texto}</p>
-              <ul>{s.itens.map((i) => <li>{i}</li>)}</ul>
+              <ul>{s.itens.map((item) => <li>{item}</li>)}</ul>
             </article>
           ))}
         </div>
-        <ol class="etapas">
-          {etapas.map((e) => (
-            <li><span>{e.n}</span><strong>{e.nome}</strong><small>{e.texto}</small></li>
+
+        <!-- LINHA DO TEMPO -->
+        <p class="sobretitulo como-trabalho" data-revelar>COMO TRABALHO</p>
+        <ol class="linha-tempo" data-revelar>
+          {etapas.map((e, i) => (
+            <li style={`--i: ${i}`}>
+              <span class="marco">{e.n}</span>
+              <strong>{e.nome}</strong>
+              <small>{e.texto}</small>
+            </li>
           ))}
         </ol>
       </div>
@@ -92,16 +154,66 @@ const cases = [
 
     <!-- CASES -->
     <section class="container secao">
-      <p class="sobretitulo">CASES DE SUCESSO</p>
-      <h2>Problemas reais, soluções que ficaram</h2>
+      <p class="sobretitulo" data-revelar>CASES DE SUCESSO</p>
+      <h2 data-revelar>Problemas reais, soluções que ficaram</h2>
       <div class="grade-cases">
-        {cases.map((c) => (
-          <article class:list={['case', { escuro: c.escuro }]}>
+        {cases.map((c, i) => (
+          <article class:list={['case', { escuro: c.escuro }]} data-revelar style={`--atraso: ${(i % 2) * 120}ms`}>
             <p class="tag">{c.tag}</p>
             <h3>{c.titulo}</h3>
-            <p><strong>Desafio:</strong> {c.desafio}</p>
-            <p><strong>Solução:</strong> {c.solucao}</p>
-            <p><strong>{c.rotulo}</strong> <span class="resultado">{c.resultado}</span></p>
+            <dl class="etapas-case">
+              <div style="--p: 0"><dt>Desafio</dt><dd>{c.desafio}</dd></div>
+              <div style="--p: 1"><dt>Solução</dt><dd>{c.solucao}</dd></div>
+              <div style="--p: 2"><dt>{c.rotulo}</dt><dd class="resultado">{c.resultado}</dd></div>
+            </dl>
+
+            <!-- Indicador visual do resultado -->
+            <div class="indicador" aria-hidden="true">
+              {c.indicador.tipo === 'antesDepois' && (
+                <div class="antes-depois">
+                  <p class="indicador-numero">−<span data-contar={c.indicador.variacao} data-casas="2">{fmt(c.indicador.variacao)}</span>%</p>
+                  <div class="barras-ad">
+                    <div class="barra-linha">
+                      <span class="barra-rotulo">Antes</span>
+                      <span class="barra-trilho"><span class="barra antes" style="--w: 1"></span></span>
+                      <span class="barra-valor">{fmt(c.indicador.antes)}</span>
+                    </div>
+                    <div class="barra-linha">
+                      <span class="barra-rotulo">Meta</span>
+                      <span class="barra-trilho"><span class="barra depois" style={`--w: ${c.indicador.depois / c.indicador.antes}`}></span></span>
+                      <span class="barra-valor">{fmt(c.indicador.depois)}</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+              {c.indicador.tipo === 'meta' && (
+                <div class="meta-diaria">
+                  <p class="indicador-numero">&lt; <span data-contar={c.indicador.valor}>{fmt(c.indicador.valor)}</span><small>bloqueios/dia</small></p>
+                  <div class="colunas">
+                    {c.indicador.dias.map((d, k) => (
+                      <span class:list={['coluna', { abaixo: d < c.indicador.valor }]} style={`--h: ${(d - 1500) / 1500}; --k: ${k}`}></span>
+                    ))}
+                    <span class="linha-meta" style={`--y: ${(c.indicador.valor - 1500) / 1500}`}></span>
+                  </div>
+                  <p class="ilustrativo">Ilustrativo: queda dos bloqueios até ficar abaixo da meta</p>
+                </div>
+              )}
+              {c.indicador.tipo === 'fluxo' && (
+                <ol class="milhas">
+                  {c.indicador.etapas.map((e, k) => (
+                    <li style={`--k: ${k}`}><span class="milha-ponto"></span>{e}</li>
+                  ))}
+                </ol>
+              )}
+              {c.indicador.tipo === 'pessoas' && (
+                <div class="pessoas">
+                  <p class="indicador-numero">+<span data-contar={c.indicador.valor}>{c.indicador.valor}</span><small>pessoas treinadas</small></p>
+                  <div class="matriz">
+                    {Array.from({ length: c.indicador.valor }, (_, k) => <span style={`--k: ${k}`}></span>)}
+                  </div>
+                </div>
+              )}
+            </div>
           </article>
         ))}
       </div>
@@ -109,7 +221,7 @@ const cases = [
 
     <!-- CONTATO -->
     <section id="contato" class="container">
-      <div class="bloco-escuro">
+      <div class="bloco-escuro" data-revelar>
         <div class="bloco-texto">
           <p class="sobretitulo laranja">CONTATO</p>
           <h2>Vamos conversar sobre a sua operação</h2>
@@ -132,7 +244,51 @@ const cases = [
   </main>
 </Layout>
 
+<script>
+  // Este código roda NO NAVEGADOR do visitante
+  const semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Números que contam do zero até o valor (formato brasileiro)
+  const contar = (el: HTMLElement) => {
+    const alvo = Number(el.dataset.contar);
+    const casas = Number(el.dataset.casas ?? 0);
+    const formatar = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+    if (semMovimento) return (el.textContent = formatar(alvo));
+    const inicio = performance.now();
+    const duracao = 1600;
+    const passo = (agora: number) => {
+      const t = Math.min((agora - inicio) / duracao, 1);
+      el.textContent = formatar(alvo * (1 - Math.pow(1 - t, 3)));
+      if (t < 1) requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+  };
+
+  // Quando um bloco chega na tela, ganha a classe "visivel" e as animações começam
+  const observador = new IntersectionObserver(
+    (entradas) => {
+      entradas.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('visivel');
+        e.target.querySelectorAll<HTMLElement>('[data-contar]').forEach(contar);
+        observador.unobserve(e.target);
+      });
+    },
+    { threshold: 0.25 },
+  );
+  document.querySelectorAll('[data-revelar]').forEach((el) => observador.observe(el));
+</script>
+
 <style>
+  /* ---------- Entrada ao rolar (suave, sem exagero) ---------- */
+  :global(html.anima) [data-revelar] {
+    opacity: 0; transform: translateY(20px);
+    transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition-delay: var(--atraso, 0ms);
+  }
+  :global(html.anima) [data-revelar].visivel { opacity: 1; transform: none; }
+
+  /* ---------- Quem sou ---------- */
   .quem-sou { display: flex; flex-wrap: wrap; align-items: center; gap: 56px; padding-top: 80px; padding-bottom: 80px; }
   .foto { flex: 0 1 380px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 20px; background: var(--areia); }
   .quem-texto { flex: 1 1 480px; display: flex; flex-direction: column; gap: 18px; }
@@ -143,27 +299,171 @@ const cases = [
   .etiquetas { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 10px; }
   .etiquetas li { background: #FFFFFF; border: 1px solid var(--borda); border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 500; }
   .botoes { display: flex; flex-wrap: wrap; gap: 14px; }
+  .botao { transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease; }
+  .botao:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(39, 39, 39, 0.16); }
+  .botao-escuro:hover { background: var(--laranja); color: var(--grafite); }
+  .botao-contorno:hover { background: var(--grafite); color: #FFFFFF; }
 
-  .grade-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
-  .servico { background: var(--offwhite); border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 12px; }
+  /* ---------- Serviços ---------- */
+  .grade-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 24px; }
+  .servico {
+    background: var(--offwhite); border: 1px solid transparent; border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 12px;
+    transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+  }
+  .servico:hover { background: #FFFFFF; border-color: var(--borda); box-shadow: 0 16px 34px rgba(39, 39, 39, 0.08); }
   .servico h3 { margin: 0; font-size: 23px; }
   .servico p { margin: 0; color: var(--cinza); font-size: 16px; }
   .servico ul { margin: 0; padding-left: 20px; color: var(--cinza); font-size: 15px; }
-  .etapas { margin: 24px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
-  .etapas li { border-top: 4px solid var(--laranja); padding-top: 14px; display: flex; flex-direction: column; }
-  .etapas span { font-family: var(--fonte-mono); color: var(--laranja-texto); font-size: 14px; }
-  .etapas small { color: var(--cinza); font-size: 15px; }
 
+  .cena { height: 96px; margin-bottom: 4px; }
+  .cena svg { width: 170px; height: 96px; overflow: visible; }
+  .cena svg * { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Fluxograma */
+  .anim-fluxo .caixa { stroke: var(--grafite); stroke-width: 1.6; fill: #FFFFFF; }
+  .anim-fluxo .destaque-caixa { stroke: var(--laranja); }
+  .anim-fluxo .ligacao { stroke: var(--grafite); stroke-width: 1.6; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.9s ease; transition-delay: calc(0.4s + var(--d, 0s)); }
+  .servico.visivel .anim-fluxo .ligacao { stroke-dashoffset: 0; }
+  .anim-fluxo .pedido { fill: var(--laranja); stroke: none; opacity: 0; transition: opacity 0.4s ease 1.4s; }
+  .servico.visivel .anim-fluxo .pedido { opacity: 1; }
+
+  /* Indicador */
+  .anim-indicador .grade-linha { stroke: var(--borda); stroke-width: 1; }
+  .anim-indicador .eixo { stroke: var(--grafite); stroke-width: 1.6; }
+  .anim-indicador .meta { stroke: var(--cinza); stroke-width: 1.2; stroke-dasharray: 4 4; }
+  .anim-indicador .meta-texto { fill: var(--cinza); stroke: none; font-family: var(--fonte-mono); font-size: 7px; letter-spacing: 0.1em; }
+  .anim-indicador .serie { stroke: var(--laranja); stroke-width: 2.4; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2s cubic-bezier(0.45, 0, 0.2, 1) 0.4s; }
+  .servico.visivel .anim-indicador .serie { stroke-dashoffset: 0; }
+  .anim-indicador .ponto-final { fill: var(--laranja); stroke: #FFFFFF; stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; transition: opacity 0.3s ease 2.3s; }
+  .servico.visivel .anim-indicador .ponto-final { opacity: 1; animation: respirar 2.4s ease-in-out 2.6s infinite; }
+  @keyframes respirar { 50% { transform: scale(1.35); } }
+
+  /* Porta-palete */
+  .anim-operacao .eixo { stroke: var(--grafite); stroke-width: 1.6; }
+  .anim-operacao .posicao { stroke: var(--grafite); stroke-width: 1.4; fill: #FFFFFF; }
+  .servico.visivel .anim-operacao .posicao { animation: conferir 6s ease infinite; animation-delay: calc(0.6s + var(--c) * 0.5s); }
+  .servico.visivel .anim-operacao .divergente { animation-name: divergir; }
+  @keyframes conferir { 0%, 8% { fill: #FFFFFF; } 14%, 80% { fill: var(--areia); } 92%, 100% { fill: #FFFFFF; } }
+  @keyframes divergir { 0%, 8% { fill: #FFFFFF; stroke: var(--grafite); } 14%, 80% { fill: #FFE3D6; stroke: var(--laranja); } 92%, 100% { fill: #FFFFFF; stroke: var(--grafite); } }
+  .anim-operacao .leitor { stroke: var(--laranja); stroke-width: 2; opacity: 0; }
+  .servico.visivel .anim-operacao .leitor { animation: varrer 6s linear infinite 0.6s; }
+  @keyframes varrer { 0% { opacity: 0; transform: translateX(10px); } 4% { opacity: 1; } 45% { opacity: 1; transform: translateX(152px); } 50%, 100% { opacity: 0; transform: translateX(152px); } }
+
+  /* ---------- Linha do tempo ---------- */
+  .como-trabalho { margin-top: 40px; }
+  .linha-tempo {
+    position: relative; margin: 8px 0 0; padding: 0; list-style: none;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;
+  }
+  /* Trilho cinza e a linha laranja que corre por cima */
+  .linha-tempo::before, .linha-tempo::after {
+    /* vai do centro do marco 01 até o centro do 04 (cada coluna tem 1/4 da largura menos os espaços) */
+    content: ''; position: absolute; top: 22px; left: 22px; right: calc((100% - 48px) / 4 - 22px); height: 3px; border-radius: 2px;
+  }
+  .linha-tempo::before { background: var(--borda); }
+  .linha-tempo::after { background: var(--laranja); transform: scaleX(0); transform-origin: left; transition: transform 2.4s cubic-bezier(0.45, 0, 0.2, 1) 0.3s; }
+  .linha-tempo.visivel::after { transform: scaleX(1); }
+  .linha-tempo li { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 4px; }
+  .marco {
+    width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 10px;
+    font-family: var(--fonte-mono); font-size: 14px; font-weight: 600;
+    background: #FFFFFF; color: var(--cinza); border: 3px solid var(--borda);
+    transition: background 0.4s ease, color 0.4s ease, border-color 0.4s ease, transform 0.4s ease;
+    transition-delay: calc(0.3s + var(--i) * 0.75s);
+  }
+  .linha-tempo.visivel .marco { background: var(--grafite); color: #FFFFFF; border-color: var(--laranja); }
+  .linha-tempo li strong, .linha-tempo li small { opacity: 0.35; transition: opacity 0.5s ease; transition-delay: calc(0.3s + var(--i) * 0.75s); }
+  .linha-tempo.visivel li strong, .linha-tempo.visivel li small { opacity: 1; }
+  .linha-tempo strong { font-family: var(--fonte-titulo); font-size: 19px; }
+  .linha-tempo small { color: var(--cinza); font-size: 15px; }
+
+  /* ---------- Cases ---------- */
   .grade-cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 24px; }
-  .case { background: #FFFFFF; border: 1px solid var(--borda); border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 12px; }
+  .case {
+    background: #FFFFFF; border: 1px solid var(--borda); border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 14px;
+    transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease;
+  }
+  .case.visivel:hover { transform: translateY(-3px); box-shadow: 0 18px 38px rgba(39, 39, 39, 0.12); }
   .case h3 { margin: 0; font-size: 23px; line-height: 1.25; }
-  .case p { margin: 0; font-size: 15px; color: var(--cinza); }
-  .case strong { color: var(--grafite); }
-  .resultado { font-family: var(--fonte-titulo); font-weight: 800; color: #D24A12; }
-  .escuro { background: var(--grafite); border-color: var(--grafite); }
-  .escuro h3, .escuro strong { color: #FFFFFF; }
-  .escuro p { color: #D6D3CC; }
-  .escuro .tag, .escuro .resultado { color: var(--laranja); }
+  .tag { margin: 0; font-family: var(--fonte-mono); font-size: 12px; letter-spacing: 0.1em; color: var(--laranja-texto); }
 
+  /* Desafio → Solução → Resultado, com um traço que se desenha em sequência */
+  .etapas-case { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+  .etapas-case > div { position: relative; padding-left: 16px; }
+  .etapas-case > div::before { content: ''; position: absolute; left: 0; top: 4px; bottom: 4px; width: 2px; background: var(--borda); }
+  .etapas-case > div::after {
+    content: ''; position: absolute; left: 0; top: 4px; bottom: 4px; width: 2px; background: var(--laranja);
+    transform: scaleY(0); transform-origin: top; transition: transform 0.6s ease; transition-delay: calc(0.5s + var(--p) * 0.45s);
+  }
+  .case.visivel .etapas-case > div::after { transform: scaleY(1); }
+  .etapas-case dt { font-family: var(--fonte-mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--grafite); }
+  .etapas-case dd { margin: 2px 0 0; font-size: 15px; color: var(--cinza); }
+  .resultado { font-family: var(--fonte-titulo); font-weight: 800; color: #D24A12 !important; }
+
+  .indicador { margin-top: auto; border-top: 1px solid var(--borda); padding-top: 18px; }
+  .indicador-numero { margin: 0 0 12px; font-family: var(--fonte-titulo); font-weight: 800; font-size: 38px; line-height: 1; color: #D24A12; display: flex; align-items: baseline; gap: 2px; }
+  .indicador-numero small { font-family: var(--fonte-mono); font-weight: 500; font-size: 13px; color: var(--cinza); margin-left: 10px; }
+
+  /* Antes x depois */
+  .barras-ad { display: flex; flex-direction: column; gap: 8px; }
+  .barra-linha { display: grid; grid-template-columns: 52px 1fr 52px; align-items: center; gap: 10px; font-size: 13px; }
+  .barra-rotulo { font-family: var(--fonte-mono); color: var(--cinza); }
+  .barra-valor { font-weight: 600; text-align: right; }
+  .barra-trilho { height: 10px; border-radius: 5px; background: rgba(127, 127, 127, 0.18); overflow: hidden; }
+  .barra { display: block; height: 100%; width: calc(var(--w) * 100%); border-radius: 5px; transform: scaleX(0); transform-origin: left; transition: transform 1.4s cubic-bezier(0.45, 0, 0.2, 1) 0.9s; }
+  .barra.antes { background: #8C8880; }
+  .barra.depois { background: var(--laranja); transition-delay: 1.3s; }
+  .case.visivel .barra { transform: scaleX(1); }
+
+  /* Meta diária: colunas caindo abaixo da linha da meta */
+  .colunas { position: relative; height: 70px; display: flex; align-items: flex-end; gap: 8px; }
+  .coluna { flex: 1; height: calc(var(--h) * 100%); background: #B9B5AD; border-radius: 3px 3px 0 0; transform: scaleY(0); transform-origin: bottom; transition: transform 0.6s ease; transition-delay: calc(0.9s + var(--k) * 0.15s); }
+  .coluna.abaixo { background: var(--laranja); }
+  .case.visivel .coluna { transform: scaleY(1); }
+  .ilustrativo { margin: 8px 0 0; font-family: var(--fonte-mono); font-size: 11px; color: var(--cinza); }
+  .linha-meta { position: absolute; left: 0; right: 0; bottom: calc(var(--y) * 100%); border-top: 2px dashed var(--grafite); }
+
+  /* Fluxo first / middle / last mile */
+  .milhas { position: relative; margin: 4px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .milhas::before, .milhas::after { content: ''; position: absolute; top: 8px; left: 16.6%; right: 16.6%; height: 2px; }
+  .milhas::before { background: var(--borda); }
+  .milhas::after { background: var(--laranja); transform: scaleX(0); transform-origin: left; transition: transform 1.6s cubic-bezier(0.45, 0, 0.2, 1) 0.9s; }
+  .case.visivel .milhas::after { transform: scaleX(1); }
+  .milhas li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; font-family: var(--fonte-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--cinza); }
+  .milha-ponto { width: 18px; height: 18px; border-radius: 50%; background: #FFFFFF; border: 3px solid var(--borda); transition: border-color 0.4s ease, background 0.4s ease; transition-delay: calc(0.9s + var(--k) * 0.8s); }
+  .case.visivel .milha-ponto { border-color: var(--laranja); background: var(--grafite); }
+
+  /* 90 pessoas: cada ponto é uma pessoa treinada */
+  .matriz { display: grid; grid-template-columns: repeat(18, 1fr); gap: 5px; max-width: 320px; }
+  .matriz span { aspect-ratio: 1; border-radius: 50%; background: rgba(255, 255, 255, 0.14); transition: background 0.3s ease; transition-delay: calc(0.9s + var(--k) * 18ms); }
+  .case.visivel .matriz span { background: var(--laranja); }
+
+  /* Case escuro */
+  .escuro { background: var(--grafite); border-color: var(--grafite); }
+  .escuro h3, .escuro .etapas-case dt, .escuro .barra-valor { color: #FFFFFF; }
+  .escuro .etapas-case dd, .escuro .barra-rotulo, .escuro .indicador-numero small { color: #D6D3CC; }
+  .escuro .etapas-case > div::before { background: #4A4A4A; }
+  .escuro .indicador { border-top-color: #444444; }
+  .escuro .tag, .escuro .resultado, .escuro .indicador-numero { color: var(--laranja) !important; }
+  .escuro .barra.antes { background: #6E6B66; }
+
+  /* ---------- Contato ---------- */
   .formulario textarea { font: inherit; padding: 16px; border-radius: 8px; border: 2px solid #5A5A5A; resize: vertical; }
+
+  /* ---------- Celular: linha do tempo na vertical ---------- */
+  @media (max-width: 720px) {
+    .linha-tempo { grid-template-columns: 1fr; gap: 22px; }
+    .linha-tempo li { padding-left: 64px; min-height: 46px; }
+    .marco { position: absolute; left: 0; top: 0; margin: 0; }
+    .linha-tempo::before, .linha-tempo::after { top: 22px; bottom: 22px; left: 22px; right: auto; width: 3px; height: auto; }
+    .linha-tempo::after { transform: scaleY(0); transform-origin: top; }
+    .linha-tempo.visivel::after { transform: scaleY(1); }
+  }
+
+  /* ---------- Quem prefere menos movimento ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.anima) [data-revelar] { opacity: 1; transform: none; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .anim-fluxo .pedido { display: none; }
+  }
 </style>
