@@ -11,8 +11,8 @@ const materiais = (await getCollection('materiais')).sort(
   (a, b) => b.data.data.valueOf() - a.data.data.valueOf() || (a.data.parte ?? 0) - (b.data.parte ?? 0),
 );
 
-// Cada seção vira uma "folha" com os seus PDFs
-const folhas = secoes.map((s) => ({
+// Cada seção vira um "álbum" com os seus PDFs
+const albuns = secoes.map((s) => ({
   id: s.id,
   nome: s.data.nome,
   descricao: s.data.descricao,
@@ -23,198 +23,280 @@ const folhas = secoes.map((s) => ({
 // PDFs cuja seção foi apagada ou renomeada no painel não somem: vão para "Outros materiais"
 const semSecao = materiais.filter((m) => !acharSecao(secoes, m.data.secao));
 if (semSecao.length > 0) {
-  folhas.push({ id: 'outros', nome: 'Outros materiais', descricao: '', cor: 'areia', itens: semSecao });
+  albuns.push({ id: 'outros', nome: 'Outros materiais', descricao: '', cor: 'areia', itens: semSecao });
 }
 
-const doisDigitos = (i: number) => String(i + 1).padStart(2, '0');
 const contarPdfs = (q: number) => (q === 1 ? '1 PDF' : `${q} PDFs`);
+
+// Cores: capa do álbum e as folhas do leque (pela cor de capa de cada PDF)
+const coresAlbum = {
+  grafite: { fundo: 'var(--grafite)', numero: 'var(--laranja)', texto: '#FFFFFF' },
+  laranja: { fundo: 'var(--laranja)', numero: 'var(--grafite)', texto: 'var(--grafite)' },
+  areia: { fundo: 'var(--areia)', numero: 'var(--laranja-texto)', texto: 'var(--grafite)' },
+};
 ---
-<Layout title="Conteúdos" description="Materiais de logística em PDF organizados por seção, e minigames para treinar inventário, auditoria, estoque e picking.">
+<Layout title="Conteúdos" description="Coleções de materiais de logística em PDF, organizadas por seção, e minigames para treinar inventário, auditoria, estoque e picking.">
   <main>
-    <!-- CAPA DA PÁGINA + SUMÁRIO -->
+    <!-- ABERTURA -->
     <section class="container abertura">
       <div class="abertura-texto">
         <p class="sobretitulo">CONTEÚDOS</p>
-        <h1>Uma pilha de material para a sua operação, <span class="destaque">folha por folha.</span></h1>
+        <h1>Coleções de material para a sua operação, <span class="destaque">em PDF e sem cadastro.</span></h1>
         <p class="abertura-sub">
-          Materiais em PDF para abrir ou baixar, sem cadastro, organizados por seção. No fim da pilha, o
-          Laboratório: minigames para treinar as contas do dia a dia.
+          Escolha uma seção e abra a coleção. No fim da página, o Laboratório: minigames para treinar as contas do dia a dia.
         </p>
       </div>
-      <nav class="sumario" aria-label="Sumário">
-        <p class="sumario-titulo">SUMÁRIO</p>
-        <ol>
-          {folhas.map((f, i) => (
-            <li>
-              <a href={`#secao-${f.id}`}>
-                <span class="sumario-num">{doisDigitos(i)}</span>
-                <span class="sumario-nome">{f.nome}</span>
-                <span class="sumario-qtd">{contarPdfs(f.itens.length)}</span>
-              </a>
-            </li>
-          ))}
-          <li class="sumario-lab">
-            <a href="#laboratorio">
-              <span class="sumario-num">{doisDigitos(folhas.length)}</span>
-              <span class="sumario-nome">Laboratório · minigames</span>
-              <span class="sumario-qtd">4 jogos</span>
-            </a>
-          </li>
-        </ol>
-      </nav>
+      <a href="#laboratorio" class="ir-lab">
+        <span class="ir-lab-rotulo">LABORATÓRIO</span>
+        <span class="ir-lab-texto">4 minigames de logística</span>
+        <span class="ir-lab-seta" aria-hidden="true">↓</span>
+      </a>
     </section>
 
-    <!-- A PILHA DE FOLHAS -->
-    <div class="container pilha" data-pilha>
-      {folhas.map((f, i) => (
-        <>
-          <span id={`secao-${f.id}`} class="ancora"></span>
-          <section class={`folha cor-${f.cor}`} data-folha aria-labelledby={`titulo-${f.id}`}>
-            <span class="folha-num" aria-hidden="true">{doisDigitos(i)}</span>
-            <header class="folha-topo">
-              <p class="folha-rotulo">SEÇÃO {doisDigitos(i)} · {contarPdfs(f.itens.length)}</p>
-              <h2 id={`titulo-${f.id}`}>{f.nome}</h2>
-              {f.descricao && <p class="folha-descricao">{f.descricao}</p>}
-            </header>
-            {f.itens.length > 0 ? (
-              <div class="grade">
-                {f.itens.map((m) => <CartaoMaterial item={m} />)}
-              </div>
-            ) : (
-              <p class="folha-vazia">Os materiais desta seção estão a caminho.</p>
-            )}
-          </section>
-        </>
-      ))}
+    <!-- FILTROS -->
+    <section class="container colecoes">
+      <div class="filtros" role="group" aria-label="Filtrar por seção">
+        <button type="button" class="filtro" data-filtro="" aria-pressed="true">
+          Todas as seções <span>{albuns.length}</span>
+        </button>
+        {albuns.map((a) => (
+          <button type="button" class="filtro" data-filtro={a.id} aria-pressed="false">
+            {a.nome} <span>{a.itens.length}</span>
+          </button>
+        ))}
+      </div>
 
-      <span id="laboratorio" class="ancora"></span>
-      <section class="folha cor-lab" data-folha aria-labelledby="titulo-lab">
-        <span class="folha-num" aria-hidden="true">{doisDigitos(folhas.length)}</span>
+      <!-- VISTA 1: os álbuns lado a lado -->
+      <div class="albuns" data-vista-albuns>
+        {albuns.map((a) => {
+          const cor = coresAlbum[a.cor];
+          const folhas = a.itens.slice(0, 3); // até 3 PDFs aparecem no leque
+          return (
+            <a href={`#${a.id}`} class="album" data-abrir={a.id} aria-label={`Abrir a coleção ${a.nome}, ${contarPdfs(a.itens.length)}`}>
+              <!-- As folhas de trás: só os cantos aparecem; no hover elas abrem em leque -->
+              <div class="leque" aria-hidden="true">
+                {(folhas.length > 0 ? folhas : [null, null]).map((m, k) => {
+                  const c = m ? coresAlbum[m.data.corCapa] : coresAlbum.areia;
+                  return (
+                    <div class="folha" style={`--k: ${k + 1}; background: ${c.fundo}`}>
+                      {m && (
+                        <>
+                          <span class="folha-num" style={`color: ${c.numero}`}>{m.data.paginas}</span>
+                          <span class="folha-titulo" style={`color: ${c.texto}`}>{m.data.titulo}</span>
+                        </>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <!-- A capa do álbum -->
+              <div class="capa-album">
+                <div class="capa-topo" style={`background: ${cor.fundo}`}>
+                  <span class="capa-qtd" style={`color: ${cor.numero}`}>{a.itens.length}</span>
+                  <span class="capa-pdfs" style={`color: ${cor.texto}`}>{a.itens.length === 1 ? 'PDF' : 'PDFs'}</span>
+                  <span class:list={["capa-etiqueta", { escura: a.cor === "laranja" }]}>{a.nome}</span>
+                </div>
+                <div class="capa-corpo">
+                  <h2>{a.nome}</h2>
+                  {a.descricao && <p class="capa-descricao">{a.descricao}</p>}
+                  <span class="capa-acao">{a.itens.length > 0 ? 'Abrir coleção' : 'Em breve'} <span aria-hidden="true">→</span></span>
+                </div>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+
+      <!-- VISTA 2: a coleção aberta (uma por seção; o script mostra só a escolhida) -->
+      {albuns.map((a) => (
+        <section class="colecao" data-colecao={a.id} aria-labelledby={`titulo-${a.id}`}>
+          <header class="colecao-topo">
+            <div>
+              <p class="sobretitulo">COLEÇÃO · {contarPdfs(a.itens.length)}</p>
+              <h2 id={`titulo-${a.id}`}>{a.nome}</h2>
+              {a.descricao && <p class="colecao-descricao">{a.descricao}</p>}
+            </div>
+            <button type="button" class="voltar" data-filtro="">← Todas as seções</button>
+          </header>
+          {a.itens.length > 0 ? (
+            <div class="grade">
+              {a.itens.map((m, i) => (
+                <div class="carta" style={`--i: ${i}`}>
+                  <CartaoMaterial item={m} />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p class="colecao-vazia">Os materiais desta seção estão a caminho.</p>
+          )}
+        </section>
+      ))}
+    </section>
+
+    <!-- LABORATÓRIO: faixa simples no fim da página -->
+    <section id="laboratorio" class="faixa-lab" aria-labelledby="titulo-lab">
+      <div class="container">
         <Laboratorio />
-      </section>
-    </div>
+      </div>
+    </section>
   </main>
 </Layout>
 
 <script>
   // Este código roda NO NAVEGADOR do visitante
-  const folhas = [...document.querySelectorAll<HTMLElement>('[data-folha]')];
-  const semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const MARGEM = 16; // espaço livre no topo da tela
-  const DEGRAU = 14; // quanto cada folha fica abaixo da anterior (as "orelhas" da pilha)
+  const vistaAlbuns = document.querySelector<HTMLElement>('[data-vista-albuns]')!;
+  const colecoes = [...document.querySelectorAll<HTMLElement>('[data-colecao]')];
+  const filtros = [...document.querySelectorAll<HTMLButtonElement>('.filtros [data-filtro]')];
+  const ids = colecoes.map((c) => c.dataset.colecao);
 
-  // 1) Onde cada folha gruda: no topo; se for maior que a tela, gruda pelo pé,
-  //    assim dá para ver o conteúdo todo antes da próxima folha cobrir.
-  const posicionar = () => {
-    folhas.forEach((folha, i) => {
-      const topo = MARGEM + i * DEGRAU;
-      const sobra = window.innerHeight - folha.offsetHeight - MARGEM;
-      folha.style.top = `${Math.min(topo, sobra)}px`;
-    });
-  };
-
-  // 2) A folha de baixo encolhe e escurece um pouco conforme a próxima cobre
-  let agendado = false;
-  const cobrir = () => {
-    agendado = false;
-    folhas.forEach((folha, i) => {
-      const proxima = folhas[i + 1];
-      if (!proxima) return;
-      const distancia = proxima.getBoundingClientRect().top - folha.getBoundingClientRect().top;
-      const cobertura = Math.min(Math.max(1 - (distancia - DEGRAU) / (window.innerHeight * 0.8), 0), 1);
-      folha.style.setProperty('--cobertura', cobertura.toFixed(3));
-    });
-  };
-
-  posicionar();
-  new ResizeObserver(posicionar).observe(document.body);
-  if (!semMovimento) {
-    window.addEventListener('scroll', () => {
-      if (!agendado) {
-        agendado = true;
-        requestAnimationFrame(cobrir);
+  // Mostra os álbuns (id vazio) ou abre uma coleção
+  const mostrar = (id: string, rolar = false) => {
+    if (id && !ids.includes(id)) id = '';
+    vistaAlbuns.hidden = id !== '';
+    colecoes.forEach((c) => {
+      const aberta = c.dataset.colecao === id;
+      c.hidden = !aberta;
+      // Reinicia a animação das cartas sendo distribuídas
+      c.classList.remove('distribuindo');
+      if (aberta) {
+        void c.offsetWidth;
+        c.classList.add('distribuindo');
       }
-    }, { passive: true });
-    cobrir();
-  }
+    });
+    filtros.forEach((f) => f.setAttribute('aria-pressed', String(f.dataset.filtro === id)));
+    // Guarda a seção no endereço (#lean), para dar para compartilhar o link da coleção
+    history.replaceState(null, '', id ? `#${id}` : location.pathname);
+    if (rolar) document.querySelector('.colecoes')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  document.querySelectorAll<HTMLButtonElement>('[data-filtro]').forEach((b) =>
+    b.addEventListener('click', () => mostrar(b.dataset.filtro ?? '', b.classList.contains('voltar'))),
+  );
+  document.querySelectorAll<HTMLAnchorElement>('[data-abrir]').forEach((a) =>
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      mostrar(a.dataset.abrir ?? '', true);
+    }),
+  );
+
+  // Ao abrir a página com #lean no endereço, já abre aquela coleção
+  mostrar(location.hash.slice(1));
 </script>
 
 <style>
   /* ---------- Abertura ---------- */
-  .abertura { display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-end; padding-top: 72px; padding-bottom: 56px; }
-  .abertura-texto { flex: 1 1 520px; display: flex; flex-direction: column; gap: 18px; }
-  .abertura h1 { margin: 0; font-weight: 800; font-size: clamp(34px, 5vw, 54px); line-height: 1.08; letter-spacing: -0.02em; }
+  .abertura { display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-end; justify-content: space-between; padding-top: 72px; padding-bottom: 40px; }
+  .abertura-texto { flex: 1 1 560px; display: flex; flex-direction: column; gap: 18px; }
+  .abertura h1 { margin: 0; font-weight: 800; font-size: clamp(34px, 5vw, 54px); line-height: 1.08; letter-spacing: -0.02em; max-width: 860px; }
   .abertura-sub { margin: 0; font-size: 19px; color: var(--cinza); max-width: 620px; }
-
-  .sumario { flex: 1 1 340px; background: #FFFFFF; border: 1px solid var(--borda); border-radius: 20px; padding: 22px; }
-  .sumario-titulo { margin: 0 0 8px; font-family: var(--fonte-mono); font-size: 12px; letter-spacing: 0.12em; color: var(--laranja-texto); }
-  .sumario ol { margin: 0; padding: 0; list-style: none; }
-  .sumario a {
-    display: flex; align-items: baseline; gap: 14px; padding: 10px 8px; border-radius: 10px; text-decoration: none;
-    border-bottom: 1px dashed var(--borda); transition: background 0.25s ease, padding 0.25s ease;
+  .ir-lab {
+    display: grid; grid-template-columns: 1fr auto; gap: 2px 18px; align-items: center; text-decoration: none;
+    background: var(--grafite); color: #FFFFFF; border-radius: 16px; padding: 18px 22px;
+    transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
   }
-  .sumario li:last-child a { border-bottom: 0; }
-  .sumario a:hover { background: var(--offwhite); padding-left: 16px; color: var(--grafite); }
-  .sumario-num { font-family: var(--fonte-mono); font-size: 13px; color: var(--laranja-texto); }
-  .sumario-nome { flex: 1; font-weight: 600; }
-  .sumario-qtd { font-size: 14px; color: var(--cinza); }
-  .sumario-lab a { background: var(--grafite); color: #FFFFFF; margin-top: 8px; border: 0; }
-  .sumario-lab a:hover { background: var(--laranja); color: var(--grafite); }
-  .sumario-lab .sumario-num, .sumario-lab .sumario-qtd { color: inherit; opacity: 0.8; }
+  .ir-lab-rotulo { font-family: var(--fonte-mono); font-size: 12px; letter-spacing: 0.12em; color: var(--laranja); }
+  .ir-lab-texto { grid-row: 2; font-weight: 700; }
+  .ir-lab-seta { grid-row: 1 / 3; grid-column: 2; font-size: 26px; transition: transform 0.3s ease; }
+  .ir-lab:hover { transform: translateY(-3px); background: var(--laranja); color: var(--grafite); }
+  .ir-lab:hover .ir-lab-rotulo { color: var(--grafite); }
+  .ir-lab:hover .ir-lab-seta { transform: translateY(4px); }
 
-  /* ---------- A pilha ---------- */
-  .pilha { padding-bottom: 120px; }
-  .ancora { display: block; scroll-margin-top: 16px; }
+  /* ---------- Filtros ---------- */
+  /* overflow-x: clip corta as folhas do leque que passariam da borda da tela (sem criar rolagem lateral) */
+  .colecoes { padding-bottom: 96px; display: flex; flex-direction: column; gap: 40px; scroll-margin-top: 24px; overflow-x: clip; }
+  .filtros { display: flex; flex-wrap: wrap; gap: 10px; }
+  .filtro {
+    font: inherit; font-size: 15px; font-weight: 600; padding: 10px 16px 10px 18px; border-radius: 999px; cursor: pointer;
+    background: #FFFFFF; color: var(--grafite); border: 2px solid var(--borda);
+    display: inline-flex; align-items: center; gap: 10px;
+    transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  }
+  .filtro span { font-family: var(--fonte-mono); font-size: 12px; background: var(--offwhite); border-radius: 999px; padding: 2px 8px; }
+  .filtro:hover { border-color: var(--laranja); transform: translateY(-2px); }
+  .filtro[aria-pressed='true'] { background: var(--grafite); color: #FFFFFF; border-color: var(--grafite); }
+  .filtro[aria-pressed='true'] span { background: var(--laranja); color: var(--grafite); }
+  .filtro:focus-visible, .album:focus-visible, .voltar:focus-visible { outline: 3px solid var(--laranja); outline-offset: 4px; }
+
+  /* ---------- Álbuns ---------- */
+  /* Espaço extra entre os álbuns para o leque abrir sem bater no vizinho */
+  .albuns { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr)); gap: 56px 64px; padding: 12px 40px 12px 0; }
+  .album { position: relative; display: block; text-decoration: none; color: var(--grafite); }
+  .album:hover { color: var(--grafite); z-index: 2; }
+
+  /* As folhas de trás */
+  .leque { position: absolute; inset: 0; }
   .folha {
-    position: sticky; /* gruda na tela; o "top" de cada folha é calculado pelo script */
-    top: 16px;
-    margin-bottom: 48px;
-    min-height: min(560px, 78vh);
-    border-radius: 28px;
-    padding: clamp(20px, 5vw, 56px);
-    overflow: hidden;
-    box-shadow: 0 -10px 40px rgba(39, 39, 39, 0.12);
-    display: flex; flex-direction: column; gap: 32px;
-    transform-origin: 50% 0;
-    transform: scale(calc(1 - var(--cobertura, 0) * 0.05));
-    filter: brightness(calc(1 - var(--cobertura, 0) * 0.25));
-    will-change: transform;
+    position: absolute; inset: 0; border-radius: 16px; border: 1px solid rgba(39, 39, 39, 0.12);
+    box-shadow: 0 8px 20px rgba(39, 39, 39, 0.12);
+    display: flex; flex-direction: column; align-items: flex-end; padding: 14px 16px; gap: 4px; overflow: hidden;
+    /* Fechado: cada folha só "aparece" um pouquinho no canto de cima, como uma pilha */
+    transform-origin: 20% 100%;
+    transform: translate(calc(var(--k) * 7px), calc(var(--k) * -7px)) rotate(calc(var(--k) * 1.2deg));
+    transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+    z-index: calc(3 - var(--k));
   }
-  .folha:last-child { margin-bottom: 0; }
-
-  /* Cores das folhas (escolhidas no painel) */
-  .cor-grafite { background: var(--grafite); color: #FFFFFF; }
-  .cor-laranja { background: var(--laranja); color: var(--grafite); }
-  .cor-areia { background: var(--areia); color: var(--grafite); }
-  .cor-lab {
-    background-color: var(--grafite); color: #FFFFFF;
-    background-image: linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-    background-size: 32px 32px;
+  .folha-num { font-family: var(--fonte-titulo); font-weight: 800; font-size: 34px; line-height: 1; }
+  .folha-titulo { font-size: 12px; font-weight: 600; text-align: right; max-width: 60%; line-height: 1.3; }
+  /* Aberto: as folhas giram para o lado em leque, mostrando só os cantos */
+  .album:hover .folha, .album:focus-visible .folha {
+    transform: translate(calc(var(--k) * 26px), calc(var(--k) * -4px)) rotate(calc(var(--k) * 7deg));
   }
 
-  /* Número gigante vazado no canto: a "numeração da página" */
-  .folha-num {
-    position: absolute; top: -0.12em; right: 0.08em; pointer-events: none;
-    font-family: var(--fonte-titulo); font-weight: 800; font-size: clamp(140px, 22vw, 280px); line-height: 1;
-    color: transparent; -webkit-text-stroke: 2px currentColor; opacity: 0.14;
+  /* A capa do álbum (o cartão da frente) */
+  .capa-album {
+    position: relative; z-index: 4; background: #FFFFFF; border: 1px solid var(--borda); border-radius: 16px; overflow: hidden;
+    box-shadow: 0 14px 30px rgba(39, 39, 39, 0.1);
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.45s ease;
   }
-  .cor-grafite .folha-num, .cor-lab .folha-num { -webkit-text-stroke-color: var(--laranja); opacity: 0.35; }
+  .album:hover .capa-album, .album:focus-visible .capa-album { transform: translateY(-6px) rotate(-1.5deg); box-shadow: 0 26px 50px rgba(39, 39, 39, 0.2); }
+  .capa-topo { position: relative; height: 170px; padding: 22px 24px; display: flex; align-items: flex-start; gap: 8px; }
+  .capa-qtd { font-family: var(--fonte-titulo); font-weight: 800; font-size: 72px; line-height: 0.9; transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: left top; }
+  .album:hover .capa-qtd { transform: scale(1.12); }
+  .capa-pdfs { font-family: var(--fonte-mono); font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; padding-top: 6px; }
+  /* Etiqueta laranja no pé da capa, como no exemplo */
+  .capa-etiqueta {
+    position: absolute; left: 0; bottom: 0; max-width: 85%;
+    background: var(--laranja); color: var(--grafite); font-weight: 600; font-size: 14px;
+    padding: 6px 14px; border-top-right-radius: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .capa-etiqueta.escura { background: var(--grafite); color: #FFFFFF; } /* na capa laranja, a etiqueta fica grafite */
+  .capa-corpo { padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 10px; }
+  .capa-corpo h2 { margin: 0; font-size: 22px; line-height: 1.2; }
+  .capa-descricao { margin: 0; color: var(--cinza); font-size: 15px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .capa-acao { font-weight: 700; color: var(--laranja-texto); }
+  .capa-acao span { display: inline-block; transition: transform 0.25s ease; }
+  .album:hover .capa-acao span { transform: translateX(6px); }
 
-  .folha-topo { position: relative; display: flex; flex-direction: column; gap: 12px; max-width: 760px; }
-  .folha-rotulo { margin: 0; font-family: var(--fonte-mono); font-size: 13px; letter-spacing: 0.12em; }
-  .cor-grafite .folha-rotulo { color: var(--laranja); }
-  .cor-laranja .folha-rotulo, .cor-areia .folha-rotulo { color: var(--grafite); opacity: 0.75; }
-  .folha h2 { margin: 0; font-weight: 800; font-size: clamp(32px, 5vw, 52px); letter-spacing: -0.02em; }
-  .folha-descricao { margin: 0; font-size: 19px; white-space: pre-line; opacity: 0.85; }
-  .folha-vazia { margin: 0; position: relative; font-size: 18px; padding: 28px; border: 2px dashed currentColor; border-radius: 16px; opacity: 0.6; }
+  /* ---------- Coleção aberta ---------- */
+  .colecao { display: flex; flex-direction: column; gap: 28px; }
+  .colecao-topo { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; border-bottom: 2px solid var(--borda); padding-bottom: 24px; }
+  .colecao-topo > div { display: flex; flex-direction: column; gap: 10px; max-width: 760px; }
+  .colecao h2 { margin: 0; font-weight: 800; font-size: clamp(30px, 4.5vw, 46px); letter-spacing: -0.02em; }
+  .colecao-descricao { margin: 0; font-size: 18px; color: var(--cinza); white-space: pre-line; }
+  .voltar { font: inherit; font-weight: 600; cursor: pointer; background: transparent; border: 2px solid var(--grafite); border-radius: 10px; padding: 10px 18px; transition: background 0.2s ease, color 0.2s ease; }
+  .voltar:hover { background: var(--grafite); color: #FFFFFF; }
+  .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 24px; }
+  .carta { display: flex; }
+  .carta > :global(*) { flex: 1; }
+  /* Ao abrir, as cartas saem da pilha e são "distribuídas" uma a uma */
+  .distribuindo .carta { animation: distribuir 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i) * 80ms); }
+  @keyframes distribuir { from { opacity: 0; transform: translate(-40px, 30px) rotate(-8deg) scale(0.9); } }
+  .colecao-vazia { margin: 0; font-size: 18px; color: var(--cinza); padding: 28px; border: 2px dashed var(--borda); border-radius: 16px; }
 
-  .grade { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 24px; }
+  /* ---------- Laboratório ---------- */
+  .faixa-lab { background: var(--grafite); padding: 88px 0; scroll-margin-top: 0; }
 
+  /* ---------- Celular: sem mouse, o leque fica levemente aberto ---------- */
+  @media (hover: none) {
+    .folha { transform: translate(calc(var(--k) * 12px), calc(var(--k) * -3px)) rotate(calc(var(--k) * 3deg)); }
+  }
   @media (max-width: 720px) {
-    .abertura { padding-top: 48px; padding-bottom: 40px; }
-    .folha { border-radius: 22px; }
+    .abertura { padding-top: 48px; }
+    .albuns { padding-right: 28px; gap: 44px; }
+    .faixa-lab { padding: 64px 0; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .folha { transform: none; filter: none; }
+    .folha, .capa-album, .carta { transition: none !important; animation: none !important; }
   }
 </style>

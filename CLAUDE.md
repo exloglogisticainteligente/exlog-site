@@ -29,9 +29,10 @@ permite uso comercial.
   public/materiais. Cadastro pelo painel Pages CMS (app.pagescms.org), configurado em .pages.yml.
   /materiais e os endereços dos artigos antigos redirecionam para /conteudos (astro.config.mjs)
 - src/content/secoes/*.md: seções criadas pelo Ricardo no painel (nome, descrição livre, ordem, cor). Na página
-  Conteúdos cada seção vira uma "folha" empilhada (sticky); a última folha é o Laboratório (minigames).
+  Conteúdos cada seção vira um "álbum" em grade (PDFs empilhados atrás que abrem em leque no hover); filtros por
+  seção abrem a coleção (endereço #id-da-secao). O Laboratório (minigames) fica numa faixa simples no fim da página.
   O material guarda o endereço da ficha da seção (ex.: src/content/secoes/lean.md); src/lib/secoes.ts faz a ligação.
-  PDF com seção inexistente vai para a folha "Outros materiais"
+  PDF com seção inexistente vai para o álbum "Outros materiais"
 - public/img (logo, selo, foto) e public/materiais (PDFs para abrir ou baixar)
 
 ## Identidade visual

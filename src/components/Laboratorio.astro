@@ -576,9 +576,9 @@ const jogos = [
   .mesa :global(.cenario strong) { color: #D24A12; font-family: var(--fonte-titulo); }
   .mesa :global(.pergunta) { font-family: var(--fonte-titulo); font-weight: 700; font-size: 20px; }
   .mesa :global(.resposta-linha) { display: flex; flex-wrap: wrap; gap: 12px; }
-  .mesa :global(.campo-resposta) { flex: 1 1 200px; display: flex; align-items: center; border: 2px solid var(--borda); border-radius: 10px; padding-right: 14px; background: var(--offwhite); transition: border-color 0.2s ease; }
+  .mesa :global(.campo-resposta) { flex: 1 1 200px; min-width: 0; display: flex; align-items: center; border: 2px solid var(--borda); border-radius: 10px; padding-right: 14px; background: var(--offwhite); transition: border-color 0.2s ease; }
   .mesa :global(.campo-resposta:focus-within) { border-color: var(--laranja); }
-  .mesa :global(.campo-resposta input) { flex: 1; min-width: 0; font: inherit; font-size: 22px; font-weight: 700; padding: 14px 16px; border: 0; background: transparent; color: var(--grafite); outline: none; }
+  .mesa :global(.campo-resposta input) { flex: 1; width: 0; min-width: 0; font: inherit; font-size: 22px; font-weight: 700; padding: 14px 16px; border: 0; background: transparent; color: var(--grafite); outline: none; }
   .mesa :global(.unidade) { font-family: var(--fonte-mono); font-size: 14px; color: var(--cinza); }
   .mesa :global(.dica) { margin: -6px 0 0; font-size: 14px; color: var(--cinza); }
 
