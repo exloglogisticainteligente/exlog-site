@@ -15,9 +15,10 @@ const atalhos = [
       <circle cx="32" cy="32" r="28" pathLength="1" />
       <path d="M20 33 l8 8 l16 -18" pathLength="1" />
     </svg>
-    <p class="sobretitulo">LISTA DE ESPERA · EBOOK LOGÍSTICA</p>
-    <h1>Pronto, seu e-mail está na lista.</h1>
-    <p class="sub">
+    <!-- Texto padrão (ebook). Se o endereço tiver ?de=consultoria, o script troca pelos textos da Consultoria -->
+    <p class="sobretitulo" data-texto="sobretitulo">LISTA DE ESPERA · EBOOK LOGÍSTICA</p>
+    <h1 data-texto="titulo">Pronto, seu e-mail está na lista.</h1>
+    <p class="sub" data-texto="sub">
       Você vai ser avisado assim que o Ebook Logística for lançado. Enquanto isso, aproveite o que já está no ar:
     </p>
     <ul class="atalhos">
@@ -32,6 +33,25 @@ const atalhos = [
     </ul>
   </main>
 </Layout>
+
+<script>
+  // Textos de cada origem: a página de onde a pessoa veio vai no endereço (?de=consultoria)
+  const textos: Record<string, Record<string, string>> = {
+    consultoria: {
+      sobretitulo: "CONSULTORIA · CONTATO RECEBIDO",
+      titulo: "Recebi seus dados. Obrigado!",
+      sub: "Vou analisar o que você enviou e retorno por e-mail ou telefone para marcarmos a conversa inicial. Enquanto isso, aproveite o que já está no ar:",
+    },
+  };
+  const origem = new URLSearchParams(location.search).get("de") ?? "";
+  const escolhido = textos[origem];
+  if (escolhido) {
+    document.querySelectorAll<HTMLElement>("[data-texto]").forEach((el) => {
+      el.textContent = escolhido[el.dataset.texto ?? ""] ?? el.textContent;
+    });
+    document.title = "Obrigado | EXLOG";
+  }
+</script>
 
 <style>
   .obrigado { padding-top: 96px; padding-bottom: 104px; display: flex; flex-direction: column; gap: 18px; max-width: 900px; }

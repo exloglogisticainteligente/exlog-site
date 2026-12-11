@@ -1,8 +1,12 @@
-// Endereço do formulário no Brevo (copiado do "action" do código que o Brevo gerou)
-const BREVO_URL =
+// Endereço padrão: formulário da lista de espera do ebook no Brevo
+// (copiado do "action" do código que o Brevo gerou). Não é senha: é o endereço público do formulário.
+const BREVO_URL_PADRAO =
   'https://3452f6db.sibforms.com/serve/MUIFADWoXatP832bgSNAmENgAMuzuNTdFrezs5PGlytSMLDdGNVCT5CYhOI1inkAZ36z6H0HHanSTtQqv4ZCVcLAsPzrdH-A_2ruLU7M4HTvy-GU88HxH-rlJm1sQuLFdJW-JrYBPkuB4Zhe8MZdkbWpFNgORZP_6Xoo_Fj8SUzAC3m-2ThnTZkINSOz8DlspWVuI3_0JHLA5JnTuA==';
 
-// Procura todos os formulários marcados com data-brevo
+// Procura todos os formulários marcados com data-brevo.
+// Cada formulário pode dizer:
+//   data-brevo="https://..."   → para qual formulário (lista) do Brevo enviar (vazio = lista do ebook)
+//   data-obrigado="/obrigado?de=consultoria" → para qual página ir depois (padrão: /obrigado)
 const formularios = document.querySelectorAll<HTMLFormElement>('form[data-brevo]');
 
 formularios.forEach((form) => {
@@ -10,8 +14,8 @@ formularios.forEach((form) => {
     // 1) Impede o navegador de sair da página do jeito padrão
     evento.preventDefault();
 
-    const botao = form.querySelector('button');
-    const textoOriginal = botao?.textContent ?? '';
+    const botao = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const conteudoOriginal = botao?.innerHTML ?? '';
     if (botao) {
       botao.disabled = true;
       botao.textContent = 'Enviando...';
@@ -24,15 +28,15 @@ formularios.forEach((form) => {
 
     try {
       // 3) Envia para o Brevo
-      await fetch(BREVO_URL, { method: 'POST', body: dados, mode: 'no-cors' });
+      await fetch(form.dataset.brevo || BREVO_URL_PADRAO, { method: 'POST', body: dados, mode: 'no-cors' });
 
       // 4) Deu certo: vai para a página Obrigado
-      window.location.href = '/obrigado';
+      window.location.href = form.dataset.obrigado || '/obrigado';
     } catch {
       // 5) Deu errado (sem internet, por exemplo): avisa e libera o botão
       if (botao) {
         botao.disabled = false;
-        botao.textContent = textoOriginal;
+        botao.innerHTML = conteudoOriginal;
       }
       let aviso = form.querySelector('.aviso-erro');
       if (!aviso) {

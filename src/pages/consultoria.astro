@@ -221,25 +221,54 @@ const fmt = (n: number) => n.toLocaleString('pt-BR');
 
     <!-- CONTATO -->
     <section id="contato" class="container">
-      <div class="bloco-escuro" data-revelar>
-        <div class="bloco-texto">
+      <div class="contato" data-revelar>
+        <div class="contato-texto">
           <p class="sobretitulo laranja">CONTATO</p>
           <h2>Vamos conversar sobre a sua operação</h2>
-          <p>Conte o desafio em poucas linhas. Eu respondo por e-mail para marcarmos uma conversa inicial.</p>
-          <p><strong>exlog.logisticainteligente@gmail.com</strong></p>
+          <p>Deixe seus dados e, se quiser, o desafio em poucas linhas. Eu retorno para marcarmos uma conversa inicial.</p>
+          <!-- O que acontece depois do envio: três passos que acendem em sequência -->
+          <ol class="proximos">
+            {['Você envia seus dados', 'Eu retorno por e-mail ou telefone', 'Marcamos a conversa inicial'].map((p, i) => (
+              <li style={`--i: ${i}`}><span>{`0${i + 1}`}</span>{p}</li>
+            ))}
+          </ol>
         </div>
-        <!-- Sem servidor: ao enviar, abre o programa de e-mail da pessoa com a mensagem já preenchida -->
-        <form class="formulario" data-contato="exlog.logisticainteligente@gmail.com">
-          <label for="nome">Nome</label>
-          <input id="nome" name="nome" type="text" required />
-          <label for="empresa">Empresa</label>
-          <input id="empresa" name="empresa" type="text" />
-          <label for="email">E-mail</label>
-          <input id="email" name="email" type="email" required />
-          <label for="mensagem">Qual é o desafio?</label>
-          <textarea id="mensagem" name="mensagem" rows="4" required></textarea>
-          <button type="submit">Enviar mensagem</button>
-          <p class="nota-contato">Ao enviar, abre o seu programa de e-mail com a mensagem pronta. É só clicar em enviar.</p>
+
+        <!-- data-brevo: o script src/scripts/brevo.ts envia para a lista da Consultoria no Brevo.
+             Os "name" dos campos (NOME, EMPRESA...) precisam ser iguais aos atributos criados no Brevo. -->
+        <form
+          class="form-contato"
+          data-brevo="https://3452f6db.sibforms.com/serve/MUIFAMU1DIQFBboKVjs70D9xuRNZDQgz-2YpUDKflP4lB97Au8aHEZqnLbekXLVe7t1D5BttNG1Q4_hBKx5tKvZgdL0EiTuJEdrK-7b_UqPhz0wI3Cp_wQ0jT-KOE-q5ZTfYtMwBo4vMxXuEPkplYsBZtp0cBxONyGOzRMYAutekuF3AKt6ovX1zCuibf5XIM1GVWLdQU4HmnpU0PQ=="
+          data-obrigado="/obrigado?de=consultoria"
+        >
+          <div class="campo">
+            <label for="nome">Nome</label>
+            <input id="nome" name="NOME" type="text" autocomplete="name" required />
+          </div>
+          <div class="campo">
+            <label for="empresa">Empresa <small>(opcional)</small></label>
+            <input id="empresa" name="EMPRESA" type="text" autocomplete="organization" />
+          </div>
+          <div class="campo">
+            <label for="email">E-mail</label>
+            <input id="email" name="EMAIL" type="email" autocomplete="email" placeholder="nome@empresa.com.br" required />
+          </div>
+          <div class="campo">
+            <label for="telefone">Telefone / WhatsApp</label>
+            <input id="telefone" name="TELEFONE" type="tel" autocomplete="tel" inputmode="tel" placeholder="(11) 91234-5678" minlength="14" required />
+          </div>
+          <div class="campo inteiro">
+            <label for="mensagem">Qual é o desafio? <small>(opcional)</small></label>
+            <textarea id="mensagem" name="MENSAGEM" rows="2"></textarea>
+          </div>
+          <!-- Barra que enche conforme os campos obrigatórios ficam certos -->
+          <div class="envio inteiro">
+            <div class="checklist" aria-live="polite">
+              <span class="checklist-barra" aria-hidden="true"><span></span></span>
+              <span class="checklist-texto">0 de 3 obrigatórios</span>
+            </div>
+            <button type="submit">Enviar <span aria-hidden="true">→</span></button>
+          </div>
         </form>
       </div>
     </section>
@@ -249,25 +278,32 @@ const fmt = (n: number) => n.toLocaleString('pt-BR');
 <script>
   // Este código roda NO NAVEGADOR do visitante
 
-  // Formulário de contato: monta um e-mail (mailto) com o que a pessoa escreveu
-  const contato = document.querySelector<HTMLFormElement>("form[data-contato]");
-  contato?.addEventListener("submit", (evento) => {
-    evento.preventDefault();
-    const dados = new FormData(contato);
-    const campo = (nome: string) => String(dados.get(nome) ?? "").trim();
-    const empresa = campo("empresa");
-    const assunto = `Consultoria EXLOG: ${campo("nome")}${empresa ? ` (${empresa})` : ""}`;
-    const corpo = [
-      `Nome: ${campo("nome")}`,
-      `Empresa: ${empresa || "-"}`,
-      `E-mail: ${campo("email")}`,
-      "",
-      "Qual é o desafio?",
-      campo("mensagem"),
-    ].join("\n");
-    // encodeURIComponent troca acentos, espaços e quebras de linha por códigos que o link entende
-    window.location.href = `mailto:${contato.dataset.contato}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(corpo)}`;
-  });
+  // ---------- Formulário de contato (o envio em si é feito pelo src/scripts/brevo.ts) ----------
+  const formContato = document.querySelector<HTMLFormElement>('.form-contato');
+  if (formContato) {
+    // Telefone: vai formatando enquanto a pessoa digita → (11) 91234-5678
+    const telefone = formContato.querySelector<HTMLInputElement>('#telefone')!;
+    telefone.addEventListener('input', () => {
+      const d = telefone.value.replace(/\D/g, '').slice(0, 11);
+      let t = d;
+      if (d.length > 2) t = `(${d.slice(0, 2)}) ${d.slice(2)}`;
+      if (d.length > 6) t = `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}`;
+      telefone.value = t;
+    });
+
+    // Checklist: conta quantos campos obrigatórios já estão certos e enche a barra
+    const obrigatorios = [...formContato.querySelectorAll<HTMLInputElement>('[required]')];
+    const texto = formContato.querySelector('.checklist-texto')!;
+    const atualizar = () => {
+      const ok = obrigatorios.filter((c) => c.checkValidity()).length;
+      formContato.style.setProperty('--progresso', String(ok / obrigatorios.length));
+      formContato.classList.toggle('completo', ok === obrigatorios.length);
+      texto.textContent = ok === obrigatorios.length ? 'Tudo certo, pode enviar' : `${ok} de ${obrigatorios.length} obrigatórios`;
+    };
+    formContato.addEventListener('input', atualizar);
+    atualizar();
+  }
+
   const semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Números que contam do zero até o valor (formato brasileiro)
@@ -470,8 +506,71 @@ const fmt = (n: number) => n.toLocaleString('pt-BR');
   .escuro .barra.antes { background: #6E6B66; }
 
   /* ---------- Contato ---------- */
-  .formulario textarea { font: inherit; padding: 16px; border-radius: 8px; border: 2px solid #5A5A5A; resize: vertical; }
-  .nota-contato { margin: 0; font-size: 13px; color: #D6D3CC; }
+  /* Card mais proporcional: texto (5 partes) e formulário (7 partes) lado a lado, campos em duas colunas */
+  .contato {
+    position: relative; overflow: hidden; margin-bottom: 88px;
+    background: var(--grafite); color: #FFFFFF; border-radius: 24px; padding: clamp(24px, 4vw, 44px);
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 48px); align-items: center;
+  }
+  /* Rota tracejada correndo ao fundo, discreta */
+  .contato::before {
+    content: ''; position: absolute; left: -10%; right: -10%; bottom: 28px; height: 2px; pointer-events: none;
+    background: repeating-linear-gradient(90deg, rgba(254, 97, 36, 0.35) 0 14px, transparent 14px 28px);
+    animation: rota 3s linear infinite;
+  }
+  @keyframes rota { to { transform: translateX(28px); } }
+  .contato-texto { display: flex; flex-direction: column; gap: 14px; }
+  .contato-texto h2 { margin: 0; font-weight: 800; font-size: clamp(26px, 3.4vw, 34px); line-height: 1.15; }
+  .contato-texto > p { margin: 0; color: #D6D3CC; }
+  .proximos { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 15px; color: #D6D3CC; }
+  .proximos li { display: flex; align-items: center; gap: 12px; }
+  .proximos span {
+    width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center;
+    font-family: var(--fonte-mono); font-size: 12px; border: 2px solid #4A4A4A; color: #9C9890;
+    transition: border-color 0.4s ease, color 0.4s ease, background 0.4s ease; transition-delay: calc(0.5s + var(--i) * 0.4s);
+  }
+  .contato.visivel .proximos span { border-color: var(--laranja); color: var(--laranja); }
+
+  .form-contato { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .campo { display: flex; flex-direction: column; gap: 6px; }
+  .inteiro { grid-column: 1 / -1; }
+  .campo label { font-weight: 600; font-size: 14px; }
+  .campo small { font-weight: 400; color: #9C9890; }
+  .campo input, .campo textarea {
+    font: inherit; font-size: 15px; padding: 12px 14px; border-radius: 10px; color: #FFFFFF;
+    background: #333333; border: 2px solid #4A4A4A; transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  }
+  .campo textarea { resize: vertical; min-height: 52px; }
+  .campo input::placeholder { color: #7D7A74; }
+  .campo input:hover, .campo textarea:hover { border-color: #6A6762; }
+  .campo input:focus, .campo textarea:focus { outline: none; border-color: var(--laranja); background: #2E2E2E; box-shadow: 0 0 0 4px rgba(254, 97, 36, 0.18); }
+  /* Campo obrigatório preenchido certo ganha um traço laranja embaixo */
+  .campo input:required:valid { border-bottom-color: var(--laranja); }
+
+  .envio { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-top: 4px; }
+  .checklist { flex: 1 1 200px; display: flex; align-items: center; gap: 12px; font-family: var(--fonte-mono); font-size: 12px; color: #9C9890; }
+  .checklist-barra { flex: 0 0 110px; height: 6px; border-radius: 3px; background: #3A3A3A; overflow: hidden; }
+  .checklist-barra span { display: block; height: 100%; background: var(--laranja); transform: scaleX(var(--progresso, 0)); transform-origin: left; transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .completo .checklist-texto { color: var(--laranja); }
+  .form-contato button {
+    font: inherit; font-weight: 700; cursor: pointer; border: 0; border-radius: 10px; padding: 13px 26px;
+    background: var(--laranja); color: var(--grafite); transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  }
+  .form-contato button span { display: inline-block; transition: transform 0.25s ease; }
+  .form-contato button:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(254, 97, 36, 0.3); }
+  .form-contato button:hover span { transform: translateX(4px); }
+  .form-contato button:disabled { opacity: 0.7; cursor: wait; }
+  .completo button { animation: chamar 2.4s ease-in-out infinite; }
+  @keyframes chamar { 50% { box-shadow: 0 0 0 7px rgba(254, 97, 36, 0.2); } }
+  .form-contato :global(.aviso-erro) { grid-column: 1 / -1; }
+
+  @media (max-width: 860px) {
+    .contato { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .form-contato { grid-template-columns: 1fr; }
+    .form-contato button { width: 100%; }
+  }
 
   /* ---------- Celular: linha do tempo na vertical ---------- */
   @media (max-width: 720px) {
