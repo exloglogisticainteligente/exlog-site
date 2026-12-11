@@ -2,11 +2,12 @@
 import Layout from '../layouts/Layout.astro';
 import CapaEbook from '../components/CapaEbook.astro';
 
+// "boneco" escolhe o desenho de cada cargo (veja os SVGs mais abaixo)
 const publicos = [
-  { quem: 'Analistas de logística', porque: 'que querem base sólida para crescer' },
-  { quem: 'Líderes e supervisores', porque: 'que precisam organizar e medir a operação' },
-  { quem: 'Coordenadores e gerentes', porque: 'que querem uma visão estratégica da logística' },
-  { quem: 'Estudantes', porque: 'que querem ligar a teoria à prática' },
+  { boneco: 'analista', quem: 'Analistas de logística', porque: 'que querem base sólida para crescer' },
+  { boneco: 'lider', quem: 'Líderes e supervisores', porque: 'que precisam organizar e medir a operação' },
+  { boneco: 'gerente', quem: 'Coordenadores e gerentes', porque: 'que querem uma visão estratégica da logística' },
+  { boneco: 'estudante', quem: 'Estudantes', porque: 'que querem ligar a teoria à prática' },
 ];
 
 const capitulos = [
@@ -26,10 +27,12 @@ const capitulos = [
 const perguntas = [
   { p: 'Em que formato vem o ebook?', r: 'PDF, para ler no computador, tablet ou celular.' },
   { p: 'Como recebo depois de comprar?', r: 'O acesso chega no seu e-mail, enviado pela plataforma de pagamento.' },
-  { p: 'E se eu não gostar?', r: '[POLÍTICA DE GARANTIA E REEMBOLSO]' },
 ];
 ---
 <Layout title="Ebook Logística" description="Ebook da EXLOG: fundamentos de operações, logística e administração, com capítulos práticos.">
+  <!-- Liga as animações de entrada só quando o JavaScript existe (sem JS, tudo aparece normal) -->
+  <script is:inline>document.documentElement.classList.add('anima');</script>
+
   <main>
     <!-- TOPO -->
     <section class="faixa-areia">
@@ -55,10 +58,63 @@ const perguntas = [
 
     <!-- PARA QUEM É -->
     <section class="container secao">
-      <p class="sobretitulo">PARA QUEM É</p>
+      <p class="sobretitulo" data-revelar>PARA QUEM É</p>
       <div class="grade-publicos">
-        {publicos.map((item) => (
-          <div class="publico">
+        {publicos.map((item, i) => (
+          <div class="publico" data-revelar style={`--atraso: ${i * 120}ms`}>
+            <!-- Bonequinho do cargo: traço simples, cada um com um objeto que se mexe -->
+            <svg viewBox="0 0 120 100" class:list={['boneco', item.boneco]} aria-hidden="true">
+              <line x1="10" y1="94" x2="110" y2="94" class="chao" />
+              <g class="corpo">
+                <circle cx="48" cy="26" r="11" class="cabeca" />
+                <path d="M30 94 V64 a18 18 0 0 1 36 0 V94" class="tronco" />
+              </g>
+
+              {item.boneco === 'analista' && (
+                // Prancheta com itens sendo conferidos
+                <g class="objeto">
+                  <rect x="72" y="44" width="30" height="40" rx="3" class="prancheta" />
+                  <rect x="80" y="40" width="14" height="7" rx="2" class="presilha" />
+                  {[0, 1, 2].map((k) => (
+                    <path d={`M77 ${56 + k * 9} l3 3 l5 -6`} class="check" pathLength="1" style={`--k: ${k}`} />
+                  ))}
+                  {[0, 1, 2].map((k) => <line x1="89" y1={57 + k * 9} x2="98" y2={57 + k * 9} class="linha-texto" />)}
+                </g>
+              )}
+
+              {item.boneco === 'lider' && (
+                // Capacete de segurança e a mão apontando a equipe
+                <g class="objeto">
+                  <path d="M35 22 a13 12 0 0 1 26 0 Z" class="capacete" />
+                  <line x1="33" y1="22" x2="63" y2="22" class="aba" />
+                  <path d="M64 66 L84 52" class="braco" />
+                  {[0, 1, 2].map((k) => <circle cx={92 + k * 9} cy={80} r="4" class="equipe" style={`--k: ${k}`} />)}
+                </g>
+              )}
+
+              {item.boneco === 'gerente' && (
+                // Gravata e o painel com o indicador subindo
+                <g class="objeto">
+                  <path d="M48 52 l-4 6 l4 18 l4 -18 Z" class="gravata" />
+                  <rect x="72" y="30" width="38" height="44" rx="4" class="painel" />
+                  {[0, 1, 2].map((k) => (
+                    <rect x={78 + k * 10} y={46 + (2 - k) * 6} width="6" height={22 - (2 - k) * 6} class="barra" style={`--k: ${k}`} />
+                  ))}
+                </g>
+              )}
+
+              {item.boneco === 'estudante' && (
+                // Capelo com a borla balançando e o livro abrindo
+                <g class="objeto">
+                  <path d="M30 14 L48 7 L66 14 L48 21 Z" class="capelo" />
+                  <path d="M66 14 V24" class="borla" />
+                  <g class="livro">
+                    <path d="M74 60 L88 56 V82 L74 86 Z" class="pagina-livro" />
+                    <path d="M102 60 L88 56 V82 L102 86 Z" class="pagina-livro direita" />
+                  </g>
+                </g>
+              )}
+            </svg>
             <p class="publico-quem">{item.quem}</p>
             <p>{item.porque}</p>
           </div>
@@ -68,19 +124,25 @@ const perguntas = [
 
     <!-- SUMÁRIO -->
     <section class="container secao sem-topo">
-      <p class="sobretitulo">O QUE VOCÊ VAI APRENDER</p>
-      <h2>Sumário</h2>
+      <p class="sobretitulo" data-revelar>O QUE VOCÊ VAI APRENDER</p>
+      <h2 data-revelar>Sumário</h2>
       <div class="grade-capitulos">
-        {capitulos.map((cap) => (
-          <article class="capitulo">
+        {capitulos.map((cap, i) => (
+          <article class:list={['capitulo', { producao: cap.status }]} data-revelar style={`--atraso: ${i * 150}ms`}>
+            <span class="numero-fundo" aria-hidden="true">{cap.numero}</span>
             <div class="capitulo-cabeca">
               <span class="capitulo-numero">CAPÍTULO {cap.numero}</span>
               {cap.status && <span class="selo">{cap.status}</span>}
             </div>
             <h3>{cap.titulo}</h3>
-            <ul>
-              {cap.topicos.map((t) => <li>{t}</li>)}
-            </ul>
+            <!-- Os tópicos entram um a um, como itens de uma lista sendo conferida -->
+            <ol class="topicos">
+              {cap.topicos.map((t, k) => <li style={`--k: ${k}`}>{t}</li>)}
+            </ol>
+            <div class="capitulo-pe">
+              <span>{cap.topicos.length} tópicos</span>
+              <span class="progresso" aria-hidden="true"><span></span></span>
+            </div>
           </article>
         ))}
       </div>
@@ -88,13 +150,13 @@ const perguntas = [
 
     <!-- AUTOR + PERGUNTAS -->
     <section class="container autor-faq">
-      <div class="autor">
+      <div class="autor" data-revelar>
         <p class="sobretitulo laranja">SOBRE O AUTOR</p>
         <h2>Ricardo Rodrigues</h2>
         <p>Analista de Logística desde 2020, graduado em Logística, pós-graduado em Gestão de Processos Logísticos e Green Belt em Lean Six Sigma.</p>
         <a href="/consultoria">Conheça o Ricardo →</a>
       </div>
-      <div class="faq">
+      <div class="faq" data-revelar style="--atraso: 120ms">
         <h2>Perguntas frequentes</h2>
         {perguntas.map((item) => (
           <details>
@@ -107,7 +169,31 @@ const perguntas = [
   </main>
 </Layout>
 
+<script>
+  // Quando um bloco chega na tela, ganha a classe "visivel" e as animações começam
+  const observador = new IntersectionObserver(
+    (entradas) => {
+      entradas.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('visivel');
+        observador.unobserve(e.target);
+      });
+    },
+    { threshold: 0.25 },
+  );
+  document.querySelectorAll('[data-revelar]').forEach((el) => observador.observe(el));
+</script>
+
 <style>
+  /* ---------- Entrada ao rolar ---------- */
+  :global(html.anima) [data-revelar] {
+    opacity: 0; transform: translateY(20px);
+    transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+    transition-delay: var(--atraso, 0ms);
+  }
+  :global(html.anima) [data-revelar].visivel { opacity: 1; transform: none; }
+
+  /* ---------- Topo ---------- */
   .ebook-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 56px; padding-top: 80px; padding-bottom: 80px; }
   .ebook-texto { flex: 1 1 480px; display: flex; flex-direction: column; gap: 18px; }
   .ebook-texto h1 { margin: 0; font-weight: 800; font-size: clamp(34px, 5vw, 48px); line-height: 1.08; letter-spacing: -0.02em; }
@@ -116,29 +202,130 @@ const perguntas = [
   .lista-espera div { flex: 1 1 240px; display: flex; flex-direction: column; gap: 6px; }
   .lista-espera label { font-weight: 600; font-size: 15px; }
   .lista-espera input { font: inherit; padding: 14px; border-radius: 8px; border: 2px solid #BDB9B1; background: #FFFFFF; }
-  .lista-espera button { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
+  .lista-espera button { border: 0; font: inherit; font-weight: 700; cursor: pointer; transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease; }
+  .lista-espera button:hover { transform: translateY(-2px); background: var(--laranja); color: var(--grafite); }
 
+  /* ---------- Para quem ---------- */
   .sem-topo { padding-top: 0; }
-  .grade-publicos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; padding-top: 8px; }
-  .publico { background: #FFFFFF; border: 1px solid var(--borda); border-radius: 14px; padding: 22px; }
+  .grade-publicos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px; padding-top: 8px; }
+  .publico { background: #FFFFFF; border: 1px solid var(--borda); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 4px; }
+  .publico:hover { border-color: var(--laranja); box-shadow: 0 16px 34px rgba(39, 39, 39, 0.1); }
   .publico p { margin: 0; color: var(--cinza); font-size: 15px; }
   .publico .publico-quem { color: var(--grafite); font-weight: 600; font-size: 17px; }
 
-  .grade-capitulos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
-  .capitulo { background: #FFFFFF; border: 1px solid var(--borda); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 10px; }
-  .capitulo h3 { margin: 0; font-size: 22px; line-height: 1.25; }
-  .capitulo ul { margin: 0; padding-left: 20px; color: var(--cinza); font-size: 15px; display: flex; flex-direction: column; gap: 4px; }
+  .boneco { width: 132px; height: 110px; margin-bottom: 10px; overflow: visible; }
+  .boneco * { fill: none; stroke: var(--grafite); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .boneco .chao { stroke: var(--borda); }
+  .boneco .cabeca { fill: var(--areia); }
+  .boneco .tronco { fill: var(--offwhite); }
+  /* O corpo "respira" de leve; no hover, o boneco se anima mais */
+  .publico.visivel .corpo { animation: respirar 3.2s ease-in-out infinite; }
+  @keyframes respirar { 50% { transform: translateY(-1.5px); } }
+
+  /* Analista: os checks se desenham um a um, sem parar */
+  .analista .prancheta { fill: #FFFFFF; }
+  .analista .presilha { fill: var(--grafite); }
+  .analista .linha-texto { stroke: var(--borda); }
+  .analista .check { stroke: var(--laranja); stroke-width: 2.6; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .publico.visivel .analista .check { animation: conferir 4s ease infinite; animation-delay: calc(0.6s + var(--k) * 0.5s); }
+  @keyframes conferir { 0% { stroke-dashoffset: 1; } 12%, 80% { stroke-dashoffset: 0; } 95%, 100% { stroke-dashoffset: 1; } }
+
+  /* Líder: capacete laranja, braço apontando e a equipe acendendo */
+  .lider .capacete { fill: var(--laranja); }
+  .lider .equipe { fill: var(--areia); }
+  .lider .braco { transform-origin: 64px 66px; }
+  .publico.visivel .lider .braco { animation: apontar 4s ease-in-out infinite 0.6s; }
+  @keyframes apontar { 0%, 100% { transform: rotate(0); } 25%, 60% { transform: rotate(-14deg); } }
+  .publico.visivel .lider .equipe { animation: acender 4s ease infinite; animation-delay: calc(1s + var(--k) * 0.25s); }
+  @keyframes acender { 0%, 100% { fill: var(--areia); } 15%, 60% { fill: var(--laranja); } }
+
+  /* Gerente: gravata laranja e barras do painel crescendo */
+  .gerente .gravata { fill: var(--laranja); stroke: var(--laranja); }
+  .gerente .painel { fill: #FFFFFF; }
+  .gerente .barra { fill: var(--grafite); stroke: none; transform-box: fill-box; transform-origin: bottom; }
+  .gerente .barra:last-child { fill: var(--laranja); }
+  .publico.visivel .gerente .barra { animation: crescer 4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite; animation-delay: calc(0.6s + var(--k) * 0.3s); }
+  @keyframes crescer { 0% { transform: scaleY(0.15); } 25%, 85% { transform: scaleY(1); } 100% { transform: scaleY(0.15); } }
+
+  /* Estudante: capelo, borla balançando e livro abrindo */
+  .estudante .capelo { fill: var(--grafite); }
+  .estudante .borla { stroke: var(--laranja); stroke-width: 2.6; transform-origin: 66px 14px; }
+  .estudante .pagina-livro { fill: #FFFFFF; }
+  .estudante .pagina-livro.direita { fill: var(--areia); transform-origin: 88px 70px; }
+  .publico.visivel .estudante .borla { animation: balancar 2.6s ease-in-out infinite; }
+  @keyframes balancar { 50% { transform: rotate(18deg); } }
+  .publico.visivel .estudante .direita { animation: folhear 4s ease-in-out infinite 0.6s; }
+  @keyframes folhear { 0%, 100% { transform: scaleX(1); } 40%, 60% { transform: scaleX(0.35); } }
+
+  /* No hover, o objeto de cada boneco dá um "pulinho" */
+  .boneco .objeto { transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .publico:hover .objeto { transform: translateY(-3px); }
+
+  /* ---------- Sumário ---------- */
+  .grade-capitulos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 24px; }
+  .capitulo {
+    position: relative; overflow: hidden;
+    background: #FFFFFF; border: 1px solid var(--borda); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .capitulo:hover { border-color: var(--laranja); box-shadow: 0 18px 38px rgba(39, 39, 39, 0.1); }
+  /* Número grande vazado ao fundo, que sobe quando o capítulo aparece */
+  .numero-fundo {
+    position: absolute; right: 14px; top: -6px; font-family: var(--fonte-titulo); font-weight: 800; font-size: 110px; line-height: 1;
+    color: transparent; -webkit-text-stroke: 2px var(--areia); pointer-events: none;
+    transform: translateY(30px); opacity: 0; transition: transform 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s, opacity 1s ease 0.3s, -webkit-text-stroke-color 0.3s ease;
+  }
+  .capitulo.visivel .numero-fundo { transform: none; opacity: 1; }
+  .capitulo:hover .numero-fundo { -webkit-text-stroke-color: #FFD3C0; }
+  .capitulo > :not(.numero-fundo) { position: relative; }
+  .capitulo h3 { margin: 0; font-size: 22px; line-height: 1.25; max-width: 85%; }
   .capitulo-cabeca { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
   .capitulo-numero { font-family: var(--fonte-mono); font-size: 14px; color: var(--laranja-texto); }
   .selo { background: var(--laranja); font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+  .producao .selo { animation: pulsar 2.4s ease-in-out infinite; }
+  @keyframes pulsar { 50% { box-shadow: 0 0 0 6px rgba(254, 97, 36, 0.18); } }
 
+  /* Tópicos entrando um a um, com o marcador laranja se acendendo */
+  .topicos { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; color: var(--cinza); font-size: 15px; }
+  .topicos li { position: relative; padding-left: 22px; }
+  .topicos li::before {
+    content: ''; position: absolute; left: 0; top: 0.5em; width: 10px; height: 10px; border-radius: 3px;
+    border: 2px solid var(--borda); transition: background 0.3s ease, border-color 0.3s ease;
+  }
+  :global(html.anima) .topicos li { opacity: 0; transform: translateX(-12px); transition: opacity 0.5s ease, transform 0.5s ease; }
+  :global(html.anima) .topicos li, .topicos li::before { transition-delay: calc(0.5s + var(--atraso, 0ms) + var(--k) * 110ms); }
+  :global(html.anima) .capitulo.visivel .topicos li { opacity: 1; transform: none; }
+  .capitulo.visivel .topicos li::before { background: var(--laranja); border-color: var(--laranja); }
+  .topicos li:hover { color: var(--grafite); }
+
+  /* Rodapé do capítulo: barra de progresso (cheia nos prontos, carregando no "Em produção") */
+  .capitulo-pe { margin-top: auto; padding-top: 12px; display: flex; align-items: center; gap: 12px; font-family: var(--fonte-mono); font-size: 12px; color: var(--cinza); }
+  .progresso { flex: 1; height: 6px; border-radius: 3px; background: var(--offwhite); overflow: hidden; }
+  .progresso span { display: block; height: 100%; width: 100%; background: var(--grafite); transform: scaleX(0); transform-origin: left; transition: transform 1.4s cubic-bezier(0.45, 0, 0.2, 1) 0.9s; }
+  .capitulo.visivel .progresso span { transform: scaleX(1); }
+  .producao .progresso span {
+    width: 55%;
+    background: repeating-linear-gradient(-45deg, var(--laranja) 0 8px, #FF8A5C 8px 16px);
+    background-size: 22.6px 100%;
+  }
+  .producao.visivel .progresso span { animation: listras 1s linear infinite; }
+  @keyframes listras { to { background-position: 22.6px 0; } }
+
+  /* ---------- Autor + perguntas ---------- */
   .autor-faq { display: flex; flex-wrap: wrap; gap: 24px; padding-bottom: 88px; }
   .autor-faq h2 { margin: 0; font-weight: 800; font-size: 28px; }
   .autor { flex: 1 1 340px; background: var(--grafite); color: #FFFFFF; border-radius: 20px; padding: 36px; display: flex; flex-direction: column; gap: 12px; }
   .autor p { margin: 0; color: #D6D3CC; }
   .autor a { color: #FFFFFF; font-weight: 600; }
+  .autor a:hover { color: var(--laranja); }
   .faq { flex: 2 1 460px; background: #FFFFFF; border: 1px solid var(--borda); border-radius: 20px; padding: 36px; display: flex; flex-direction: column; gap: 12px; }
   .faq details { border-top: 1px solid var(--borda); padding-top: 12px; }
   .faq summary { font-weight: 600; cursor: pointer; }
   .faq details p { margin: 8px 0 0; color: var(--cinza); }
+
+  /* ---------- Quem prefere menos movimento ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.anima) [data-revelar], :global(html.anima) .topicos li { opacity: 1; transform: none; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .analista .check { stroke-dashoffset: 0; }
+  }
 </style>
