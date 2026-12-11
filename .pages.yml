@@ -38,7 +38,7 @@ content:
         required: true
         options: { min: 1 }
       - name: secao
-        label: Seção (folha da página Conteúdos)
+        label: Seção (álbum da página Conteúdos)
         description: Digite para buscar. Seção nova? Crie antes em "Seções" no menu.
         type: reference
         required: true
@@ -77,7 +77,7 @@ content:
             - { value: laranja, label: Laranja }
             - { value: areia, label: Areia }
 
-  # Seções da página Conteúdos: cada uma vira uma "folha" da pilha, na ordem escolhida
+  # Seções da página Conteúdos: cada uma vira um "álbum" da grade, na ordem escolhida
   - name: secoes
     label: Seções
     type: collection
@@ -88,7 +88,7 @@ content:
     fields:
       - name: nome
         label: Nome da seção
-        description: Título da folha, ex. "Armazenagem".
+        description: Título do álbum, ex. "Armazenagem".
         type: string
         required: true
       - name: descricao
@@ -96,12 +96,12 @@ content:
         description: Texto livre que aparece abaixo do título. Pode usar quebras de linha.
         type: text
       - name: ordem
-        label: Ordem na pilha
+        label: Ordem dos álbuns
         description: 1 aparece primeiro, 2 depois, e assim por diante.
         type: number
         options: { min: 1 }
       - name: cor
-        label: Cor da folha
+        label: Cor da capa do álbum
         type: select
         default: areia
         options:
