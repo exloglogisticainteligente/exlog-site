@@ -1,3 +1,5 @@
+import { registrar } from './analise';
+
 // Endereço padrão: formulário da lista de espera do ebook no Brevo
 // (copiado do "action" do código que o Brevo gerou). Não é senha: é o endereço público do formulário.
 const BREVO_URL_PADRAO =
@@ -30,7 +32,8 @@ formularios.forEach((form) => {
       // 3) Envia para o Brevo
       await fetch(form.dataset.brevo || BREVO_URL_PADRAO, { method: 'POST', body: dados, mode: 'no-cors' });
 
-      // 4) Deu certo: vai para a página Obrigado
+      // 4) Deu certo: conta no Umami (data-evento-envio) e vai para a página Obrigado
+      if (form.dataset.eventoEnvio) await registrar(form.dataset.eventoEnvio);
       window.location.href = form.dataset.obrigado || '/obrigado';
     } catch {
       // 5) Deu errado (sem internet, por exemplo): avisa e libera o botão

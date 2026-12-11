@@ -27,6 +27,14 @@ const {
       href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap"
       rel="stylesheet"
     />
+    <!-- Umami: conta visitas e cliques (sem cookies). data-domains = só conta no site no ar, não nos testes locais -->
+    <script
+      is:inline
+      defer
+      src="https://cloud.umami.is/script.js"
+      data-website-id="fa2177ee-4420-4603-a6e8-ce5fc540caaf"
+      data-domains="exlog-site.exlog-logisticainteligente.workers.dev"
+    ></script>
   </head>
   <body>
     <Header />
@@ -34,5 +42,7 @@ const {
     <Footer />
     <!-- Envia os formulários marcados com data-brevo para a lista do Brevo -->
     <script src="../scripts/brevo.ts"></script>
+    <!-- Conta os cliques marcados com data-evento (PDFs, álbuns, minigames...) -->
+    <script src="../scripts/analise.ts"></script>
   </body>
 </html>

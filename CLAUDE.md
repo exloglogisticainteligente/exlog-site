@@ -15,11 +15,13 @@ permite uso comercial.
 - Astro 7 (site estático), TypeScript no frontmatter e nos scripts
 - Hospedagem: Cloudflare Workers (static assets), configurado em wrangler.jsonc, com deploy a cada git push
 - E-mails: Brevo (plano grátis). Script em src/scripts/brevo.ts; formulários com o atributo data-brevo
-  e o campo name="EMAIL". Contato da consultoria por mailto.
+  e o campo name="EMAIL". Listas: ebook (data-brevo vazio) e consultoria (NOME, EMPRESA, EMAIL, TELEFONE, MENSAGEM).
+- Visitas e cliques: Umami (plano grátis, sem cookies; painel em cloud.umami.is). Script no head do Layout;
+  cliques contados por src/scripts/analise.ts com data-evento="Nome" e detalhes em data-evento-*
 - Windows + PowerShell. Repositório: github.com/exloglogisticainteligente/exlog-site
 
 ## Estrutura
-- src/layouts/Layout.astro: moldura de todas as páginas (head, fontes, Header, Footer, script do Brevo)
+- src/layouts/Layout.astro: moldura de todas as páginas (head, fontes, Header, Footer, scripts do Brevo e do Umami)
 - src/components/: Header (menu com item ativo e menu compacto no celular), Footer, TopoPagina,
   CapaEbook, CartaoMaterial (PDF com abrir/baixar), Laboratorio (minigames de cálculo logístico)
 - src/pages/: index, conteudos/index, ebook, consultoria, obrigado, 404

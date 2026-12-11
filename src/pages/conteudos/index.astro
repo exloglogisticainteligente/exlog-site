@@ -60,7 +60,7 @@ const coresAlbum = {
           Todas as seções <span>{albuns.length}</span>
         </button>
         {albuns.map((a) => (
-          <button type="button" class="filtro" data-filtro={a.id} aria-pressed="false">
+          <button type="button" class="filtro" data-filtro={a.id} aria-pressed="false" data-evento="Filtro de seção" data-evento-secao={a.nome}>
             {a.nome} <span>{a.itens.length}</span>
           </button>
         ))}
@@ -72,7 +72,7 @@ const coresAlbum = {
           const cor = coresAlbum[a.cor];
           const folhas = a.itens.slice(0, 3); // até 3 PDFs aparecem no leque
           return (
-            <a href={`#${a.id}`} class="album" data-abrir={a.id} aria-label={`Abrir a coleção ${a.nome}, ${contarPdfs(a.itens.length)}`}>
+            <a href={`#${a.id}`} class="album" data-abrir={a.id} data-evento="Abrir coleção" data-evento-secao={a.nome} aria-label={`Abrir a coleção ${a.nome}, ${contarPdfs(a.itens.length)}`}>
               <!-- As folhas de trás: só os cantos aparecem; no hover elas abrem em leque -->
               <div class="leque" aria-hidden="true">
                 {(folhas.length > 0 ? folhas : [null, null]).map((m, k) => {

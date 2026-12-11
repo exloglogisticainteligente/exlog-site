@@ -118,10 +118,12 @@ const numeros = [
                         <h2>{m.data.titulo}</h2>
                         <p class="slide-texto">{m.data.descricao}</p>
                         <div class="slide-acoes">
-                          <a href={m.data.arquivo} target="_blank" rel="noopener" class="botao botao-escuro">
+                          <a href={m.data.arquivo} target="_blank" rel="noopener" class="botao botao-escuro"
+                             data-evento="Abrir PDF" data-evento-material={m.data.titulo} data-evento-secao={nomeSecao(m.data.secao)} data-evento-pagina="/ (carrossel)">
                             Abrir PDF <span class="sr-only">(abre em nova guia)</span>
                           </a>
-                          <a href={m.data.arquivo} download class="botao botao-contorno">Baixar</a>
+                          <a href={m.data.arquivo} download class="botao botao-contorno"
+                             data-evento="Baixar PDF" data-evento-material={m.data.titulo} data-evento-secao={nomeSecao(m.data.secao)} data-evento-pagina="/ (carrossel)">Baixar</a>
                         </div>
                       </div>
                       <span class="brilho" aria-hidden="true"></span>

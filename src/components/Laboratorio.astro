@@ -39,7 +39,7 @@ const jogos = [
 
   <div class="jogos" role="group" aria-label="Escolha o minigame">
     {jogos.map((j, i) => (
-      <button type="button" class="jogo" data-jogo={j.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+      <button type="button" class="jogo" data-jogo={j.id} aria-pressed={i === 0 ? 'true' : 'false'} data-evento="Minigame escolhido" data-evento-jogo={j.nome}>
         <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           {j.icone.map((d) => <path d={d} />)}
@@ -52,7 +52,7 @@ const jogos = [
 
   <div class="modos" role="group" aria-label="Modo de jogo">
     <button type="button" class="modo" data-modo="desafio" aria-pressed="true">Desafio</button>
-    <button type="button" class="modo" data-modo="simulador" aria-pressed="false">Simulador</button>
+    <button type="button" class="modo" data-modo="simulador" aria-pressed="false" data-evento="Simulador aberto">Simulador</button>
   </div>
 
   <div class="mesa">
@@ -63,6 +63,8 @@ const jogos = [
 </div>
 
 <script>
+  // Conta no Umami cada desafio respondido (veja src/scripts/analise.ts)
+  import { registrar } from "../scripts/analise";
   // ===================== Ferramentas =====================
   type Campo = { id: string; rotulo: string; unidade: string; min: number; max: number; passo: number; valor: number };
   type Resultado = { rotulo: string; valor: number; unidade: string; casas: number; destaque?: boolean };
@@ -432,6 +434,7 @@ const jogos = [
         }
         respondido = true;
         const certo = Math.abs(valor - d.resposta) <= d.tolerancia + 1e-9;
+        registrar('Desafio respondido', { jogo: lab.querySelector<HTMLElement>(`[data-jogo="${jogoAtual}"]`)?.dataset.eventoJogo ?? jogoAtual, resultado: certo ? 'acertou' : 'errou' });
         if (certo) {
           sequencia += 1;
           pontos += 10 + (sequencia >= 3 ? 5 : 0);
