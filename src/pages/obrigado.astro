@@ -1,0 +1,61 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+// Próximos passos sugeridos depois de entrar na lista
+const atalhos = [
+  { href: '/conteudos', titulo: 'Materiais em PDF', texto: 'Abra ou baixe os materiais gratuitos enquanto o ebook não sai.' },
+  { href: '/conteudos#laboratorio', titulo: 'Laboratório', texto: 'Treine as contas de inventário, auditoria, estoque e picking.' },
+  { href: '/consultoria', titulo: 'Consultoria', texto: 'Precisa de ajuda na sua operação? Vamos conversar.' },
+];
+---
+<Layout title="Obrigado" description="Seu e-mail está na lista de espera do Ebook Logística da EXLOG.">
+  <main class="container obrigado">
+    <!-- Selo de confirmação: o círculo e o check se desenham -->
+    <svg viewBox="0 0 64 64" class="selo-ok" aria-hidden="true">
+      <circle cx="32" cy="32" r="28" pathLength="1" />
+      <path d="M20 33 l8 8 l16 -18" pathLength="1" />
+    </svg>
+    <p class="sobretitulo">LISTA DE ESPERA · EBOOK LOGÍSTICA</p>
+    <h1>Pronto, seu e-mail está na lista.</h1>
+    <p class="sub">
+      Você vai ser avisado assim que o Ebook Logística for lançado. Enquanto isso, aproveite o que já está no ar:
+    </p>
+    <ul class="atalhos">
+      {atalhos.map((a) => (
+        <li>
+          <a href={a.href}>
+            <strong>{a.titulo} <span aria-hidden="true">→</span></strong>
+            <span>{a.texto}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </main>
+</Layout>
+
+<style>
+  .obrigado { padding-top: 96px; padding-bottom: 104px; display: flex; flex-direction: column; gap: 18px; max-width: 900px; }
+  .obrigado h1 { margin: 0; font-weight: 800; font-size: clamp(34px, 5vw, 52px); line-height: 1.08; letter-spacing: -0.02em; }
+  .sub { margin: 0; font-size: 19px; color: var(--cinza); max-width: 640px; }
+
+  .selo-ok { width: 72px; height: 72px; }
+  .selo-ok * { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .selo-ok circle { stroke: var(--grafite); stroke-width: 3; animation: desenhar 0.8s ease forwards; }
+  .selo-ok path { stroke: var(--laranja); stroke-width: 5; animation: desenhar 0.5s ease 0.7s forwards; }
+  @keyframes desenhar { to { stroke-dashoffset: 0; } }
+
+  .atalhos { margin: 16px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px; }
+  .atalhos a {
+    height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 22px; text-decoration: none;
+    background: #FFFFFF; border: 1px solid var(--borda); border-radius: 14px; color: var(--grafite);
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .atalhos a:hover { transform: translateY(-3px); border-color: var(--laranja); box-shadow: 0 14px 30px rgba(39, 39, 39, 0.1); }
+  .atalhos strong span { display: inline-block; transition: transform 0.25s ease; }
+  .atalhos a:hover strong span { transform: translateX(5px); }
+  .atalhos a > span { color: var(--cinza); font-size: 15px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .selo-ok * { animation: none !important; stroke-dashoffset: 0; }
+  }
+</style>

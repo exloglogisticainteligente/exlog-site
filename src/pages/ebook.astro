@@ -45,10 +45,11 @@ const perguntas = [
             Os fundamentos de operações, logística e administração, com capítulos práticos
             de KPIs, Lean e ferramentas da qualidade para aplicar na sua rotina.
           </p>
-          <form class="lista-espera">
+          <!-- data-brevo: o script src/scripts/brevo.ts envia este e-mail para a lista do Brevo -->
+          <form class="lista-espera" data-brevo>
             <div>
               <label for="email-ebook">Avise-me no lançamento</label>
-              <input id="email-ebook" name="email" type="email" placeholder="nome@empresa.com.br" required />
+              <input id="email-ebook" name="EMAIL" type="email" placeholder="nome@empresa.com.br" required />
             </div>
             <button type="submit" class="botao botao-escuro">Entrar na lista</button>
           </form>
@@ -202,6 +203,8 @@ const perguntas = [
   .lista-espera div { flex: 1 1 240px; display: flex; flex-direction: column; gap: 6px; }
   .lista-espera label { font-weight: 600; font-size: 15px; }
   .lista-espera input { font: inherit; padding: 14px; border-radius: 8px; border: 2px solid #BDB9B1; background: #FFFFFF; }
+  /* Aviso de erro do Brevo: neste fundo claro, em laranja-texto e ocupando a linha toda */
+  .lista-espera :global(.aviso-erro) { flex-basis: 100%; color: var(--laranja-texto); }
   .lista-espera button { border: 0; font: inherit; font-weight: 700; cursor: pointer; transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease; }
   .lista-espera button:hover { transform: translateY(-2px); background: var(--laranja); color: var(--grafite); }
 

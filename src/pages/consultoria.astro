@@ -228,7 +228,8 @@ const fmt = (n: number) => n.toLocaleString('pt-BR');
           <p>Conte o desafio em poucas linhas. Eu respondo por e-mail para marcarmos uma conversa inicial.</p>
           <p><strong>exlog.logisticainteligente@gmail.com</strong></p>
         </div>
-        <form class="formulario">
+        <!-- Sem servidor: ao enviar, abre o programa de e-mail da pessoa com a mensagem já preenchida -->
+        <form class="formulario" data-contato="exlog.logisticainteligente@gmail.com">
           <label for="nome">Nome</label>
           <input id="nome" name="nome" type="text" required />
           <label for="empresa">Empresa</label>
@@ -238,6 +239,7 @@ const fmt = (n: number) => n.toLocaleString('pt-BR');
           <label for="mensagem">Qual é o desafio?</label>
           <textarea id="mensagem" name="mensagem" rows="4" required></textarea>
           <button type="submit">Enviar mensagem</button>
+          <p class="nota-contato">Ao enviar, abre o seu programa de e-mail com a mensagem pronta. É só clicar em enviar.</p>
         </form>
       </div>
     </section>
@@ -246,6 +248,26 @@ const fmt = (n: number) => n.toLocaleString('pt-BR');
 
 <script>
   // Este código roda NO NAVEGADOR do visitante
+
+  // Formulário de contato: monta um e-mail (mailto) com o que a pessoa escreveu
+  const contato = document.querySelector<HTMLFormElement>("form[data-contato]");
+  contato?.addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    const dados = new FormData(contato);
+    const campo = (nome: string) => String(dados.get(nome) ?? "").trim();
+    const empresa = campo("empresa");
+    const assunto = `Consultoria EXLOG: ${campo("nome")}${empresa ? ` (${empresa})` : ""}`;
+    const corpo = [
+      `Nome: ${campo("nome")}`,
+      `Empresa: ${empresa || "-"}`,
+      `E-mail: ${campo("email")}`,
+      "",
+      "Qual é o desafio?",
+      campo("mensagem"),
+    ].join("\n");
+    // encodeURIComponent troca acentos, espaços e quebras de linha por códigos que o link entende
+    window.location.href = `mailto:${contato.dataset.contato}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(corpo)}`;
+  });
   const semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Números que contam do zero até o valor (formato brasileiro)
@@ -449,6 +471,7 @@ const fmt = (n: number) => n.toLocaleString('pt-BR');
 
   /* ---------- Contato ---------- */
   .formulario textarea { font: inherit; padding: 16px; border-radius: 8px; border: 2px solid #5A5A5A; resize: vertical; }
+  .nota-contato { margin: 0; font-size: 13px; color: #D6D3CC; }
 
   /* ---------- Celular: linha do tempo na vertical ---------- */
   @media (max-width: 720px) {

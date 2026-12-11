@@ -28,9 +28,11 @@ const {
       rel="stylesheet"
     />
   </head>
-    <body>
-      <Header />
-      <slot />
-      <Footer />
+  <body>
+    <Header />
+    <slot />
+    <Footer />
+    <!-- Envia os formulários marcados com data-brevo para a lista do Brevo -->
+    <script src="../scripts/brevo.ts"></script>
   </body>
 </html>
